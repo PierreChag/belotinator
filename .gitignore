@@ -2,7 +2,7 @@
 *.jks
 *.dm
 *.apk
-*.gradle
+.gradle/
 /local.properties
 /.idea/caches
 /.idea/libraries
