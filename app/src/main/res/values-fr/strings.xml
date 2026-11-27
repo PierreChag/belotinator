@@ -85,13 +85,9 @@
 
     <!-- Préparation de la partie -->
     <string name="setup_title">Qui joue ?</string>
-    <string name="setup_subtitle">Placez les joueurs autour de la table dans l\'ordre du jeu (sens des aiguilles d\'une montre). Les partenaires sont face à face.</string>
-    <string name="seat_hint">Joueur %1$d</string>
     <string name="play_direction">Sens du jeu</string>
-    <string name="victory_points">Points pour gagner</string>
     <string name="start_game">Commencer la partie</string>
     <string name="error_select_player">Choisissez un joueur</string>
-    <string name="error_victory_points">Saisissez un nombre de points</string>
     <string name="not_enough_players">Il faut au moins 4 joueurs pour lancer une partie.</string>
     <string name="manage_players">Gérer les joueurs</string>
 
@@ -100,15 +96,12 @@
     <string name="rounds_title">Manches</string>
     <string name="no_round">Aucune manche jouée pour l\'instant.</string>
     <string name="round_number">Manche %1$d</string>
-    <string name="round_dispute">Litige · points en attente</string>
-    <string name="round_dispute_resolved">Litige</string>
     <string name="round_capot">Capot</string>
     <plurals name="round_declarations">
         <item quantity="one">%d annonce</item>
         <item quantity="many">%d annonces</item>
         <item quantity="other">%d annonces</item>
     </plurals>
-    <string name="delete_round">Supprimer la manche</string>
     <string name="confirm_round_delete_title">Supprimer la manche %1$d ?</string>
     <string name="confirm_round_delete_message">Les scores de la partie seront recalculés.</string>
     <string name="confirm_round_delete_message_finished">Les scores de la partie seront recalculés, et la partie sera rouverte si plus aucune équipe n\'atteint l\'objectif.</string>
@@ -145,8 +138,6 @@
     <string name="remove_declaration">Retirer l\'annonce</string>
     <string name="decl_belote">Belote</string>
     <string name="decl_tierce">Tierce</string>
-    <string name="decl_quarte">Quarte</string>
-    <string name="decl_quinte">Quinte</string>
     <string name="decl_square_seven">Carré de 7</string>
     <string name="decl_square_eight">Carré de 8</string>
     <string name="decl_square_nine">Carré de 9</string>
@@ -163,4 +154,43 @@
     <string name="spade_trump">Pique</string>
     <string name="without_trump">Sans atout</string>
     <string name="all_trumps">Tout atout</string>
+
+    <!-- v2 -->
+    <string name="setup_subtitle">Touchez un siège pour y placer un joueur. Les partenaires sont face à face, le jeu tourne dans le sens des aiguilles d\'une montre.</string>
+    <string name="seat_label">Joueur %1$d · %2$s</string>
+    <string name="choose_player">Choisir…</string>
+    <string name="seat_dialog_title">Joueur %1$d · %2$s</string>
+    <string name="player_on_seat">%1$s (joueur %2$d)</string>
+    <string name="decl_quarte">50</string>
+    <string name="decl_quinte">100</string>
+    <string name="declaration_sequences">Belote et suites</string>
+    <string name="declaration_squares">Carrés</string>
+    <string name="declaration_points">+%1$d</string>
+    <string name="leader_took">%1$s prend</string>
+    <string name="leader_failed">%1$s dedans</string>
+    <string name="round_dispute">Litige · points en attente</string>
+    <string name="round_dispute_resolved">Litige</string>
+    <string name="rounds_hint">Touchez une manche pour voir son détail ou la supprimer.</string>
+    <string name="round_details_title">Manche %1$d · %2$s</string>
+    <string name="detail_leader">Preneur : %1$s</string>
+    <string name="detail_failed">dedans</string>
+    <string name="detail_first">Premier joueur : %1$s</string>
+    <string name="detail_declarations">Annonces : %1$s</string>
+    <string name="detail_no_declaration">aucune</string>
+    <string name="detail_raw_points">Points réalisés : %1$d (%2$s) / %3$d (%4$s)</string>
+    <string name="detail_final_points">Score : %1$d / %2$d</string>
+    <string name="delete_round">Supprimer</string>
+    <string name="close">Fermer</string>
+    <string name="stats_fun_title">Anecdotes</string>
+    <string name="stat_best_streak">Plus longue série de victoires</string>
+    <string name="stat_nemesis">Bête noire</string>
+    <string name="stat_nemesis_value">%1$s · %2$d %% de parties gagnées contre</string>
+    <string name="stat_favorite_trump">Atout préféré</string>
+    <string name="stat_favorite_trump_value">%1$s · pris %2$d fois</string>
+    <string name="stat_capots">Capots de l\'équipe</string>
+    <string name="stat_belotes">Belotes annoncées</string>
+    <string name="stat_biggest_round">Plus grosse manche de l\'équipe</string>
+    <string name="stat_failed">Manches dedans en preneur</string>
+    <string name="stat_take_rate">Taux de prise</string>
+    <string name="stat_average_taken">Points moyens quand il prend</string>
 </resources>

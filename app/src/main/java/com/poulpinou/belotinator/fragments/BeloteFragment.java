@@ -13,6 +13,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -28,14 +29,12 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.transition.TransitionManager;
 
-import com.google.android.material.button.MaterialButton;
+import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
-import com.google.android.material.textfield.MaterialAutoCompleteTextView;
-import com.google.android.material.textfield.TextInputLayout;
 import com.poulpinou.belotinator.R;
 import com.poulpinou.belotinator.core.Belote;
 import com.poulpinou.belotinator.core.DeclarationType;
@@ -45,20 +44,26 @@ import com.poulpinou.belotinator.core.RoundType;
 import com.poulpinou.belotinator.core.Utils;
 import com.poulpinou.belotinator.databinding.DialogDeclarationBinding;
 import com.poulpinou.belotinator.databinding.FragmentBeloteBinding;
+import com.poulpinou.belotinator.databinding.ItemDeclarationTileBinding;
 import com.poulpinou.belotinator.databinding.ItemRoundBinding;
+import com.poulpinou.belotinator.databinding.ItemSeatBinding;
+import com.poulpinou.belotinator.databinding.ItemTrumpBinding;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
- * Screen of a Belote game: choice of the teams for a new game, then the scoreboard,
- * the list of the rounds and the form to add a new round.
+ * Screen of a Belote game: choice of the players for a new game, then the scoreboard (always
+ * visible), the list of the rounds and the form to add a new round.
  */
 public class BeloteFragment extends Fragment {
 
     public static final String ARG_BELOTE_ID = "beloteId";
     private static final int UNDO_DURATION_MS = 6000;
+    private static final int TILES_PER_ROW = 3;
 
     private FragmentBeloteBinding binding;
     private BeloteViewModel viewModel;
@@ -67,6 +72,7 @@ public class BeloteFragment extends Fragment {
     /** True while the UI is updated from the model, to ignore the listeners. */
     private boolean updatingUi;
     private boolean newRoundFormReady;
+    private final Map<RoundType, ItemTrumpBinding> trumpCards = new EnumMap<>(RoundType.class);
 
     @NonNull
     public static Bundle args(@Nullable String beloteId) {
@@ -85,6 +91,7 @@ public class BeloteFragment extends Fragment {
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         this.newRoundFormReady = false;
+        this.trumpCards.clear();
         this.viewModel = new ViewModelProvider(this).get(BeloteViewModel.class);
         if (this.viewModel.beloteId == null && this.getArguments() != null) {
             this.viewModel.beloteId = this.getArguments().getString(ARG_BELOTE_ID);
@@ -171,10 +178,10 @@ public class BeloteFragment extends Fragment {
     }
 
     // =====================================================================================
-    // Teams form (new game)
+    // Players around the table (new game)
     // =====================================================================================
 
-    private TextInputLayout seatLayout(int seat) {
+    private ItemSeatBinding seat(int seat) {
         return switch (seat) {
             case 1 -> this.binding.seat1;
             case 2 -> this.binding.seat2;
@@ -183,19 +190,8 @@ public class BeloteFragment extends Fragment {
         };
     }
 
-    private MaterialAutoCompleteTextView seatInput(int seat) {
-        return switch (seat) {
-            case 1 -> this.binding.seat1Input;
-            case 2 -> this.binding.seat2Input;
-            case 3 -> this.binding.seat3Input;
-            default -> this.binding.seat4Input;
-        };
-    }
-
     private void setupTeamsForm() {
-        Context context = this.requireContext();
-        List<Player> players = Player.getPlayersSortedByName();
-        boolean enoughPlayers = players.size() >= 4;
+        boolean enoughPlayers = Player.getPlayers().size() >= 4;
         this.binding.layoutNotEnoughPlayers.setVisibility(enoughPlayers ? View.GONE : View.VISIBLE);
         this.binding.layoutTable.setVisibility(enoughPlayers ? View.VISIBLE : View.GONE);
         this.binding.buttonManagePlayers.setOnClickListener(v -> this.navController().navigate(R.id.action_BeloteFragment_to_PlayersFragment));
@@ -205,47 +201,16 @@ public class BeloteFragment extends Fragment {
             this.viewModel.seats = new UUID[5];
             this.prefillSeatsWithLastGame();
         }
-
-        String[] names = new String[players.size()];
-        for (int i = 0; i < players.size(); i++) {
-            names[i] = players.get(i).getName();
-        }
         for (int seat = 1; seat <= 4; seat++) {
             final int currentSeat = seat;
-            boolean teamA = Player.isTeamA(seat);
-            int color = UiUtils.teamColor(context, teamA);
-            TextInputLayout layout = this.seatLayout(seat);
-            layout.setHint(this.getString(R.string.seat_hint, seat));
-            layout.setHelperText(this.getString(teamA ? R.string.team_a : R.string.team_b));
-            layout.setHelperTextColor(ColorStateList.valueOf(color));
-            layout.setBoxStrokeColor(color);
-            layout.setHintTextColor(ColorStateList.valueOf(color));
-            layout.setStartIconDrawable(R.drawable.ic_person);
-            layout.setStartIconTintList(ColorStateList.valueOf(color));
-
-            MaterialAutoCompleteTextView input = this.seatInput(seat);
-            input.setSimpleItems(names);
-            input.setOnItemClickListener((parent, view, position, id) -> {
-                Object item = parent.getItemAtPosition(position);
-                for (Player player : players) {
-                    if (player.getName().equals(item)) {
-                        this.onSeatSelected(currentSeat, player);
-                        break;
-                    }
-                }
-            });
+            this.seat(seat).getRoot().setOnClickListener(v -> this.showSeatDialog(currentSeat));
         }
         this.refreshSeats();
-
-        if (this.binding.inputVictory.getText() == null || this.binding.inputVictory.getText().length() == 0) {
-            this.binding.inputVictory.setText(String.valueOf(Utils.DEFAULT_VICTORY_POINTS));
-        }
-        this.binding.inputVictory.addTextChangedListener(UiUtils.afterTextChanged(s -> this.binding.inputLayoutVictory.setError(null)));
         this.binding.buttonStart.setOnClickListener(v -> this.startGame());
     }
 
     /**
-     * Most of the time, people play again with the same friends: the teams of the last game are proposed.
+     * Most of the time, people play again with the same friends: the seats of the last game are proposed.
      */
     private void prefillSeatsWithLastGame() {
         for (Belote previous : Belote.getBelotesSortedByDate()) {
@@ -264,6 +229,37 @@ public class BeloteFragment extends Fragment {
                 return;
             }
         }
+    }
+
+    private int seatOf(@NonNull Player player) {
+        UUID[] seats = this.viewModel.seats;
+        for (int seat = 1; seat <= 4 && seats != null; seat++) {
+            if (player.getUuid().equals(seats[seat])) return seat;
+        }
+        return 0;
+    }
+
+    private void showSeatDialog(int seat) {
+        List<Player> players = Player.getPlayersSortedByName();
+        String[] items = new String[players.size()];
+        int checked = -1;
+        for (int i = 0; i < players.size(); i++) {
+            Player player = players.get(i);
+            int currentSeat = this.seatOf(player);
+            items[i] = currentSeat == 0 || currentSeat == seat
+                    ? player.getName()
+                    : this.getString(R.string.player_on_seat, player.getName(), currentSeat);
+            if (currentSeat == seat) checked = i;
+        }
+        String team = this.getString(Player.isTeamA(seat) ? R.string.team_a : R.string.team_b);
+        new MaterialAlertDialogBuilder(this.requireContext())
+                .setTitle(this.getString(R.string.seat_dialog_title, seat, team))
+                .setSingleChoiceItems(items, checked, (dialog, which) -> {
+                    this.onSeatSelected(seat, players.get(which));
+                    dialog.dismiss();
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
     }
 
     /**
@@ -285,41 +281,42 @@ public class BeloteFragment extends Fragment {
     private void refreshSeats() {
         UUID[] seats = this.viewModel.seats;
         if (seats == null) return;
+        Context context = this.requireContext();
         for (int seat = 1; seat <= 4; seat++) {
+            boolean teamA = Player.isTeamA(seat);
+            ItemSeatBinding item = this.seat(seat);
             Player player = Player.findByUUID(seats[seat]);
-            this.seatInput(seat).setText(player == null ? "" : player.getName(), false);
-            if (player != null) {
-                this.seatLayout(seat).setError(null);
-            }
+            int onContainer = UiUtils.onTeamContainer(context, teamA);
+
+            item.cardSeat.setCardBackgroundColor(UiUtils.teamContainer(context, teamA));
+            item.cardSeat.setStrokeColor(UiUtils.teamFill(context, teamA));
+            item.textSeatLabel.setText(this.getString(R.string.seat_label, seat,
+                    this.getString(teamA ? R.string.team_a : R.string.team_b)));
+            item.textSeatLabel.setTextColor(onContainer);
+            item.textAvatar.setBackgroundTintList(ColorStateList.valueOf(UiUtils.teamFill(context, teamA)));
+            item.textAvatar.setTextColor(UiUtils.onTeamFill(context, teamA));
+            item.textAvatar.setText(player == null ? "?" : UiUtils.initial(player.getName()));
+            item.textName.setText(player == null ? this.getString(R.string.choose_player) : player.getName());
+            item.textName.setTextColor(onContainer);
+            item.textName.setAlpha(player == null ? 0.6f : 1f);
         }
     }
 
     private void startGame() {
         UUID[] seats = this.viewModel.seats;
         if (seats == null) return;
-        boolean valid = true;
         Player[] players = new Player[5];
         for (int seat = 1; seat <= 4; seat++) {
             players[seat] = Player.findByUUID(seats[seat]);
             if (players[seat] == null) {
-                this.seatLayout(seat).setError(this.getString(R.string.error_select_player));
-                valid = false;
+                // Opens the choice of the first empty seat.
+                this.showSeatDialog(seat);
+                return;
             }
         }
-        int victoryPoints = 0;
-        try {
-            CharSequence text = this.binding.inputVictory.getText();
-            victoryPoints = Integer.parseInt(text == null ? "" : text.toString().trim());
-        } catch (NumberFormatException ignored) {
-            // Handled below.
-        }
-        if (victoryPoints <= 0 || victoryPoints > Utils.MAX_VICTORY_POINTS) {
-            this.binding.inputLayoutVictory.setError(this.getString(R.string.error_victory_points));
-            valid = false;
-        }
-        if (!valid) return;
 
-        this.belote = new Belote(System.currentTimeMillis(), players[1], players[2], players[3], players[4], victoryPoints);
+        // A game of Belote Bridgée is always played in 3000 points.
+        this.belote = new Belote(System.currentTimeMillis(), players[1], players[2], players[3], players[4], Utils.DEFAULT_VICTORY_POINTS);
         this.belote.saveBelote();
         this.viewModel.beloteId = this.belote.getId();
         this.viewModel.newRound = null;
@@ -327,7 +324,6 @@ public class BeloteFragment extends Fragment {
             // So that the game is reopened if Android kills and restores the app.
             this.getArguments().putString(ARG_BELOTE_ID, this.belote.getId());
         }
-        UiUtils.hideKeyboard(this.binding.getRoot());
         this.setupNewRoundForm();
         this.render(true);
     }
@@ -339,7 +335,7 @@ public class BeloteFragment extends Fragment {
     private void render(boolean animate) {
         if (this.binding == null) return;
         if (animate) {
-            TransitionManager.beginDelayedTransition(this.binding.content);
+            TransitionManager.beginDelayedTransition((ViewGroup) this.binding.getRoot());
         }
         ActionBar actionBar = ((AppCompatActivity) this.requireActivity()).getSupportActionBar();
         if (actionBar != null) {
@@ -347,9 +343,11 @@ public class BeloteFragment extends Fragment {
         }
         this.requireActivity().invalidateMenu();
 
-        this.binding.cardSetup.setVisibility(this.belote == null ? View.VISIBLE : View.GONE);
-        this.binding.layoutGame.setVisibility(this.belote == null ? View.GONE : View.VISIBLE);
-        if (this.belote == null) return;
+        boolean hasGame = this.belote != null;
+        this.binding.cardSetup.setVisibility(hasGame ? View.GONE : View.VISIBLE);
+        this.binding.layoutGame.setVisibility(hasGame ? View.VISIBLE : View.GONE);
+        this.binding.cardScoreboard.setVisibility(hasGame ? View.VISIBLE : View.GONE);
+        if (!hasGame) return;
 
         this.renderScoreboard();
         this.renderRounds();
@@ -368,12 +366,14 @@ public class BeloteFragment extends Fragment {
         Context context = this.requireContext();
         this.binding.teamAName.setText(UiUtils.teamName(context, game, true));
         this.binding.teamBName.setText(UiUtils.teamName(context, game, false));
+        UiUtils.styleTeamLabel(this.binding.teamAName, true);
+        UiUtils.styleTeamLabel(this.binding.teamBName, false);
         this.binding.teamAScore.setText(UiUtils.formatPoints(game.getTeamAPoints()));
         this.binding.teamBScore.setText(UiUtils.formatPoints(game.getTeamBPoints()));
         int max = this.binding.teamAProgress.getMax();
         this.binding.teamAProgress.setProgressCompat(this.progress(game.getTeamAPoints(), max), true);
         this.binding.teamBProgress.setProgressCompat(this.progress(game.getTeamBPoints(), max), true);
-        this.binding.textGoal.setText(this.getString(R.string.goal, game.getVictoryPoints()));
+        this.binding.textGoal.setText("/ " + UiUtils.formatPoints(game.getVictoryPoints()));
     }
 
     private int progress(int points, int max) {
@@ -390,26 +390,26 @@ public class BeloteFragment extends Fragment {
             this.binding.roundsContainer.addView(item.getRoot());
         }
         this.binding.textNoRound.setVisibility(rounds.isEmpty() ? View.VISIBLE : View.GONE);
+        this.binding.textRoundsHint.setVisibility(rounds.isEmpty() ? View.GONE : View.VISIBLE);
         this.binding.textRoundsTitle.setText(rounds.isEmpty()
                 ? this.getString(R.string.rounds_title)
                 : this.getResources().getQuantityString(R.plurals.rounds_count, rounds.size(), rounds.size()));
     }
 
+    /**
+     * A round shows the points of each team under its total. The side of the taker is filled with
+     * the colour of its team, and says if the taker made it or failed ("dedans").
+     */
     private void bindRound(@NonNull ItemRoundBinding item, @NonNull Round round, int index) {
         Context context = this.requireContext();
-        item.viewLeaderTeam.setBackgroundColor(UiUtils.teamColor(context, round.leaderIsTeamA()));
-        item.textRoundNumber.setText(String.valueOf(index + 1));
-        UiUtils.applyCardTile(item.imageTrump, round.getType().getIdRoundTypeImage());
-        item.imageTrump.setContentDescription(this.getString(round.getType().getLabelRes()));
+        boolean leaderA = round.leaderIsTeamA();
+        int muted = MaterialColors.getColor(item.getRoot(), com.google.android.material.R.attr.colorOnSurfaceVariant);
 
-        item.textLeader.setText(round.getLeaderPlayerName(this.belote));
-        if (round.leaderSucceeded()) {
-            item.textLeader.setPaintFlags(item.textLeader.getPaintFlags() & ~Paint.STRIKE_THRU_TEXT_FLAG);
-        } else {
-            // The taker didn't make it ("dedans"): the name is struck through, as in the first version.
-            item.textLeader.setPaintFlags(item.textLeader.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
-            item.textLeader.setTextColor(MaterialColors.getColor(item.textLeader, com.google.android.material.R.attr.colorOnSurfaceVariant));
-        }
+        this.bindRoundSide(item.sideA, item.textPointsA, item.textLeaderA, round, true, leaderA, muted);
+        this.bindRoundSide(item.sideB, item.textPointsB, item.textLeaderB, round, false, !leaderA, muted);
+
+        UiUtils.bindTrump(item.textTrump, round.getType());
+        item.textRoundNumber.setText(String.valueOf(index + 1));
 
         List<String> details = new ArrayList<>();
         if (round.isInDispute()) {
@@ -427,18 +427,46 @@ public class BeloteFragment extends Fragment {
         item.textDetails.setVisibility(details.isEmpty() ? View.GONE : View.VISIBLE);
         item.textDetails.setText(String.join(" · ", details));
 
-        item.textPointsA.setText(UiUtils.formatPoints(round.getFinalPoints(true)));
-        item.textPointsB.setText(UiUtils.formatPoints(round.getFinalPoints(false)));
-        item.buttonDelete.setOnClickListener(v -> this.confirmDeleteRound(index));
+        item.getRoot().setOnClickListener(v -> this.showRoundDetails(index));
+        item.getRoot().setOnLongClickListener(v -> {
+            this.showRoundDetails(index);
+            return true;
+        });
+    }
+
+    private void bindRoundSide(@NonNull LinearLayout side, @NonNull TextView points, @NonNull TextView leader,
+                               @NonNull Round round, boolean teamA, boolean isLeaderSide, int muted) {
+        Context context = this.requireContext();
+        int finalPoints = round.getFinalPoints(teamA);
+        points.setText(UiUtils.formatPoints(finalPoints));
+        boolean wonRound = round.getWinner() == Utils.Result.wonBy(teamA);
+        points.setTextColor(finalPoints > 0 ? UiUtils.teamText(context, teamA) : muted);
+        points.setAlpha(wonRound || finalPoints > 0 ? 1f : 0.7f);
+
+        if (isLeaderSide) {
+            side.setBackgroundTintList(ColorStateList.valueOf(UiUtils.teamContainer(context, teamA)));
+            leader.setVisibility(View.VISIBLE);
+            boolean succeeded = round.leaderSucceeded();
+            leader.setText(this.getString(succeeded ? R.string.leader_took : R.string.leader_failed,
+                    round.getLeaderPlayerName(this.belote)));
+            leader.setTextColor(succeeded
+                    ? UiUtils.onTeamContainer(context, teamA)
+                    : MaterialColors.getColor(leader, androidx.appcompat.R.attr.colorError));
+            leader.setPaintFlags(succeeded
+                    ? leader.getPaintFlags() & ~Paint.STRIKE_THRU_TEXT_FLAG
+                    : leader.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+        } else {
+            side.setBackgroundTintList(ColorStateList.valueOf(android.graphics.Color.TRANSPARENT));
+            leader.setVisibility(View.GONE);
+        }
     }
 
     private void renderWinner() {
         Context context = this.requireContext();
         boolean teamAWon = this.belote.getBeloteResult() == Utils.Result.TEAM_A_WON;
-        int color = UiUtils.teamColor(context, teamAWon);
-        this.binding.imageTrophy.setImageTintList(ColorStateList.valueOf(color));
+        this.binding.imageTrophy.setImageTintList(ColorStateList.valueOf(UiUtils.teamText(context, teamAWon)));
         this.binding.textWinnerTeam.setText(UiUtils.teamName(context, this.belote, teamAWon));
-        this.binding.textWinnerTeam.setTextColor(color);
+        UiUtils.styleTeamLabel(this.binding.textWinnerTeam, teamAWon);
         this.binding.textWinnerScore.setText(this.getString(R.string.winner_score,
                 this.belote.getTeamPoints(teamAWon), this.belote.getTeamPoints(!teamAWon)));
         this.binding.buttonBackHome.setOnClickListener(v -> {
@@ -457,8 +485,39 @@ public class BeloteFragment extends Fragment {
     }
 
     // =====================================================================================
-    // Round deletion
+    // Details and deletion of a round
     // =====================================================================================
+
+    private void showRoundDetails(int index) {
+        if (this.belote == null || index >= this.belote.getRoundsList().size()) return;
+        Context context = this.requireContext();
+        Round round = this.belote.getRoundsList().get(index);
+        String leader = round.getLeaderPlayerName(this.belote);
+        if (!round.leaderSucceeded()) {
+            leader = this.getString(R.string.dot_separated, leader, this.getString(R.string.detail_failed));
+        }
+        List<String> declarations = new ArrayList<>();
+        for (Round.PlayerDeclaration declaration : round.getDeclarationList()) {
+            DeclarationType type = declaration.getDeclarationType();
+            declarations.add(this.getString(R.string.dot_separated, declaration.getPlayerName(this.belote),
+                    this.getString(R.string.declaration_with_points, this.getString(type.getLabelRes()), type.getValue(round.getType()))));
+        }
+        String teamA = UiUtils.teamName(context, this.belote, true);
+        String teamB = UiUtils.teamName(context, this.belote, false);
+        String message = this.getString(R.string.detail_leader, leader) + "\n"
+                + this.getString(R.string.detail_first, this.belote.getPlayerFromId(round.getStartingPlayerId()).getName()) + "\n"
+                + this.getString(R.string.detail_declarations, declarations.isEmpty()
+                        ? this.getString(R.string.detail_no_declaration) : String.join(", ", declarations)) + "\n"
+                + this.getString(R.string.detail_raw_points, round.getRawPoints(true), teamA, round.getRawPoints(false), teamB) + "\n"
+                + this.getString(R.string.detail_final_points, round.getFinalPoints(true), round.getFinalPoints(false));
+
+        new MaterialAlertDialogBuilder(context)
+                .setTitle(this.getString(R.string.round_details_title, index + 1, this.getString(round.getType().getLabelRes())))
+                .setMessage(message)
+                .setNegativeButton(R.string.delete_round, (dialog, which) -> this.confirmDeleteRound(index))
+                .setPositiveButton(R.string.close, null)
+                .show();
+    }
 
     private void confirmDeleteRound(int index) {
         if (this.belote == null) return;
@@ -501,25 +560,6 @@ public class BeloteFragment extends Fragment {
     // New round form
     // =====================================================================================
 
-    private MaterialButton trumpButton(@NonNull RoundType type) {
-        return switch (type) {
-            case CLUB -> this.binding.buttonClub;
-            case DIAMOND -> this.binding.buttonDiamond;
-            case HEART -> this.binding.buttonHeart;
-            case SPADE -> this.binding.buttonSpade;
-            case WITHOUT_TRUMP -> this.binding.buttonWithoutTrump;
-            case ALL_TRUMP -> this.binding.buttonAllTrump;
-        };
-    }
-
-    @Nullable
-    private RoundType trumpFromButtonId(int buttonId) {
-        for (RoundType type : RoundType.values()) {
-            if (this.trumpButton(type).getId() == buttonId) return type;
-        }
-        return null;
-    }
-
     /**
      * @return the player id (1 to 4) stored in the tag of the checked chip, 0 if none.
      */
@@ -539,6 +579,21 @@ public class BeloteFragment extends Fragment {
             }
         }
         group.clearCheck();
+    }
+
+    /**
+     * Shows a card as selected or not (trumps and declarations).
+     */
+    private static void styleSelectableCard(@NonNull MaterialCardView card, boolean selected) {
+        Context context = card.getContext();
+        card.setChecked(false);
+        card.setStrokeWidth(UiUtils.dp(context, selected ? 3 : 1));
+        card.setStrokeColor(MaterialColors.getColor(card, selected
+                ? com.google.android.material.R.attr.colorOnSurface
+                : com.google.android.material.R.attr.colorOutlineVariant));
+        card.setCardBackgroundColor(MaterialColors.getColor(card, selected
+                ? com.google.android.material.R.attr.colorSurfaceContainerHighest
+                : com.google.android.material.R.attr.colorSurfaceContainerLowest));
     }
 
     private void setupNewRoundForm() {
@@ -564,16 +619,15 @@ public class BeloteFragment extends Fragment {
             this.updateComputedPoints();
         });
 
+        this.binding.layoutTrumps.removeAllViews();
         for (RoundType type : RoundType.values()) {
-            this.trumpButton(type).setIcon(UiUtils.cardTile(context, type.getIdRoundTypeImage()));
+            ItemTrumpBinding card = ItemTrumpBinding.inflate(inflater, this.binding.layoutTrumps, false);
+            UiUtils.bindTrump(card.textSymbol, type);
+            card.getRoot().setContentDescription(this.getString(type.getLabelRes()));
+            card.getRoot().setOnClickListener(v -> this.onTrumpChanged(type));
+            this.binding.layoutTrumps.addView(card.getRoot());
+            this.trumpCards.put(type, card);
         }
-        this.binding.toggleTrump.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
-            if (this.updatingUi || !isChecked) return;
-            RoundType type = this.trumpFromButtonId(checkedId);
-            if (type != null) {
-                this.onTrumpChanged(type);
-            }
-        });
 
         this.binding.buttonAddDeclaration.setOnClickListener(v -> this.showDeclarationDialog());
 
@@ -603,21 +657,19 @@ public class BeloteFragment extends Fragment {
         this.binding.textNewRoundTitle.setText(this.getString(R.string.round_number, this.belote.getRoundsList().size() + 1));
         checkPlayerChip(this.binding.chipsLeader, round.getLeaderPlayerId());
         checkPlayerChip(this.binding.chipsFirst, round.getStartingPlayerId());
-        if (round.getType() == null) {
-            this.binding.toggleTrump.clearChecked();
-        } else {
-            this.binding.toggleTrump.check(this.trumpButton(round.getType()).getId());
-        }
-        this.renderTrumpName();
+        this.renderTrumps();
         this.renderPointsInputs();
         this.updatingUi = false;
         this.renderDeclarations();
         this.updateComputedPoints();
     }
 
-    private void renderTrumpName() {
-        RoundType type = this.round().getType();
-        this.binding.textTrumpName.setText(type == null ? "" : this.getString(type.getLabelRes()));
+    private void renderTrumps() {
+        RoundType selected = this.round().getType();
+        for (Map.Entry<RoundType, ItemTrumpBinding> entry : this.trumpCards.entrySet()) {
+            styleSelectableCard(entry.getValue().getRoot(), entry.getKey() == selected);
+        }
+        this.binding.textTrumpName.setText(selected == null ? "" : this.getString(selected.getLabelRes()));
     }
 
     private void renderPointsInputs() {
@@ -639,13 +691,14 @@ public class BeloteFragment extends Fragment {
 
     private void onTrumpChanged(@NonNull RoundType type) {
         Round round = this.round();
+        if (round.getType() == type) return;
         round.setRoundType(type);
         if (round.hasRawPoints()) {
             // The total of points depends on the trump (162, 130 or 258): the points of team A are kept.
             round.setPointsTeam(true, round.getRawPoints(true));
             this.renderPointsInputs();
         }
-        this.renderTrumpName();
+        this.renderTrumps();
         this.renderDeclarations();
         this.updateComputedPoints();
     }
@@ -699,9 +752,9 @@ public class BeloteFragment extends Fragment {
         this.binding.finalPointsB.setText(hasScore ? UiUtils.formatPoints(round.getFinalPoints(false)) : "–");
         Utils.Result winner = hasScore ? round.getWinner() : Utils.Result.IN_PROGRESS;
         this.binding.finalPointsA.setBackgroundTintList(winner == Utils.Result.TEAM_A_WON
-                ? ColorStateList.valueOf(UiUtils.teamContainerColor(context, true)) : null);
+                ? ColorStateList.valueOf(UiUtils.teamContainer(context, true)) : null);
         this.binding.finalPointsB.setBackgroundTintList(winner == Utils.Result.TEAM_B_WON
-                ? ColorStateList.valueOf(UiUtils.teamContainerColor(context, false)) : null);
+                ? ColorStateList.valueOf(UiUtils.teamContainer(context, false)) : null);
 
         List<String> tips = new ArrayList<>();
         if (round.getLeaderPlayerId() == 0) {
@@ -729,7 +782,6 @@ public class BeloteFragment extends Fragment {
 
     private void renderDeclarations() {
         Round round = this.round();
-        Context context = this.requireContext();
         LayoutInflater inflater = this.getLayoutInflater();
         this.binding.chipsDeclarations.removeAllViews();
         List<Round.PlayerDeclaration> declarations = round.getDeclarationList();
@@ -739,7 +791,7 @@ public class BeloteFragment extends Fragment {
             Chip chip = (Chip) inflater.inflate(R.layout.item_chip_input, this.binding.chipsDeclarations, false);
             String label = this.getString(R.string.declaration_with_points, this.getString(type.getLabelRes()), type.getValue(round.getType()));
             chip.setText(this.getString(R.string.dot_separated, declaration.getPlayerName(this.belote), label));
-            chip.setChipIcon(UiUtils.cardTile(context, type.getIdIcon()));
+            chip.setChipIconResource(type.getIdIcon());
             chip.setCloseIconContentDescription(this.getString(R.string.remove_declaration));
             UiUtils.styleTeamChip(chip, declaration.isTeamA(), false);
             final int index = i;
@@ -761,37 +813,80 @@ public class BeloteFragment extends Fragment {
         for (int playerId = 1; playerId <= 4; playerId++) {
             dialogBinding.chipsPlayer.addView(UiUtils.createPlayerChip(inflater, dialogBinding.chipsPlayer, this.belote, playerId));
         }
-        RoundType roundType = this.round().getType();
-        for (DeclarationType type : DeclarationType.values()) {
-            Chip chip = (Chip) inflater.inflate(R.layout.item_chip_filter, dialogBinding.chipsDeclaration, false);
-            chip.setId(View.generateViewId());
-            chip.setTag(type);
-            chip.setText(this.getString(R.string.declaration_with_points, this.getString(type.getLabelRes()), type.getValue(roundType)));
-            chip.setChipIcon(UiUtils.cardTile(context, type.getIdIcon()));
-            chip.setChipIconVisible(true);
-            chip.setCheckedIconVisible(false);
-            dialogBinding.chipsDeclaration.addView(chip);
+        if (this.round().getLeaderPlayerId() != 0) {
+            // The taker is often the one who declares: preselected.
+            checkPlayerChip(dialogBinding.chipsPlayer, this.round().getLeaderPlayerId());
         }
+
+        RoundType roundType = this.round().getType();
+        DeclarationType[] selected = new DeclarationType[1];
+        List<MaterialCardView> tiles = new ArrayList<>();
+        AlertDialog[] dialogHolder = new AlertDialog[1];
+        Runnable updateAddButton = () -> {
+            if (dialogHolder[0] != null) {
+                dialogHolder[0].getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(
+                        checkedPlayerId(dialogBinding.chipsPlayer) != 0 && selected[0] != null);
+            }
+        };
+        this.addDeclarationTiles(inflater, dialogBinding.layoutSequences, DeclarationType.getSequences(), roundType, tiles, selected, updateAddButton);
+        this.addDeclarationTiles(inflater, dialogBinding.layoutSquares, DeclarationType.getSquaresByValue(roundType), roundType, tiles, selected, updateAddButton);
 
         AlertDialog dialog = new MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.add_a_declaration)
                 .setView(dialogBinding.getRoot())
                 .setPositiveButton(R.string.add, (d, which) -> {
                     int playerId = checkedPlayerId(dialogBinding.chipsPlayer);
-                    View checked = dialogBinding.chipsDeclaration.findViewById(dialogBinding.chipsDeclaration.getCheckedChipId());
-                    if (playerId == 0 || checked == null) return;
-                    this.round().addDeclaration(playerId, (DeclarationType) checked.getTag());
+                    if (playerId == 0 || selected[0] == null) return;
+                    this.round().addDeclaration(playerId, selected[0]);
                     this.renderDeclarations();
                     this.updateComputedPoints();
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .create();
-        Runnable updateAddButton = () -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(
-                checkedPlayerId(dialogBinding.chipsPlayer) != 0 && dialogBinding.chipsDeclaration.getCheckedChipId() != View.NO_ID);
+        dialogHolder[0] = dialog;
         dialog.setOnShowListener(d -> updateAddButton.run());
         dialogBinding.chipsPlayer.setOnCheckedStateChangeListener((group, ids) -> updateAddButton.run());
-        dialogBinding.chipsDeclaration.setOnCheckedStateChangeListener((group, ids) -> updateAddButton.run());
         dialog.show();
+    }
+
+    /**
+     * Adds the declarations as big tiles, {@link #TILES_PER_ROW} per row.
+     */
+    private void addDeclarationTiles(@NonNull LayoutInflater inflater, @NonNull LinearLayout container, @NonNull List<DeclarationType> types,
+                                     @Nullable RoundType roundType, @NonNull List<MaterialCardView> allTiles,
+                                     @NonNull DeclarationType[] selected, @NonNull Runnable onSelectionChanged) {
+        LinearLayout row = null;
+        for (int i = 0; i < types.size(); i++) {
+            if (i % TILES_PER_ROW == 0) {
+                row = new LinearLayout(container.getContext());
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                container.addView(row, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            }
+            DeclarationType type = types.get(i);
+            ItemDeclarationTileBinding tile = ItemDeclarationTileBinding.inflate(inflater, row, false);
+            tile.imageIcon.setImageResource(type.getIdIcon());
+            tile.textName.setText(type.getLabelRes());
+            tile.textPoints.setText(this.getString(R.string.declaration_points, type.getValue(roundType)));
+            styleSelectableCard(tile.getRoot(), false);
+            allTiles.add(tile.getRoot());
+            tile.getRoot().setOnClickListener(v -> {
+                selected[0] = type;
+                for (MaterialCardView other : allTiles) {
+                    styleSelectableCard(other, other == tile.getRoot());
+                }
+                onSelectionChanged.run();
+            });
+            row.addView(tile.getRoot());
+        }
+        // Keeps the tiles of an incomplete last row at the same width.
+        int missing = (TILES_PER_ROW - types.size() % TILES_PER_ROW) % TILES_PER_ROW;
+        for (int i = 0; i < missing && row != null; i++) {
+            View filler = new View(container.getContext());
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, 1, 1f);
+            int margin = UiUtils.dp(container.getContext(), 4);
+            params.setMargins(margin, 0, margin, 0);
+            row.addView(filler, params);
+        }
     }
 
     private void saveRound() {

@@ -1,0 +1,5 @@
+<resources>
+    <!-- Width of the middle column of the scoreboard and of the rounds, so that the points of each
+         round are exactly under the total of their team. -->
+    <dimen name="center_column">56dp</dimen>
+</resources>

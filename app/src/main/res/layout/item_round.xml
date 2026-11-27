@@ -1,94 +1,118 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A saved round: the points of each team are in the same column as the total of the team
+     (same margins and middle column as the scoreboard). -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     style="@style/Widget.Belotinator.Card.Outlined"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="8dp">
+    android:layout_marginBottom="6dp"
+    android:clickable="true"
+    android:focusable="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:minHeight="64dp"
-        android:orientation="horizontal">
-
-        <View
-            android:id="@+id/view_leader_team"
-            android:layout_width="5dp"
-            android:layout_height="match_parent"
-            tools:background="@color/team_a" />
-
-        <TextView
-            android:id="@+id/text_round_number"
-            android:layout_width="32dp"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:textAppearance="?attr/textAppearanceLabelLarge"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            tools:text="3" />
-
-        <ImageView
-            android:id="@+id/image_trump"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            tools:ignore="ContentDescription" />
+        android:orientation="vertical"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="6dp">
 
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:paddingVertical="8dp">
+            android:baselineAligned="false"
+            android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/text_leader"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textAppearance="?attr/textAppearanceTitleSmall"
-                tools:text="Alice" />
+            <LinearLayout
+                android:id="@+id/side_a"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/bg_points"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingVertical="6dp">
 
-            <TextView
-                android:id="@+id/text_details"
-                android:layout_width="match_parent"
+                <TextView
+                    android:id="@+id/text_points_a"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Belotinator.RoundPoints"
+                    tools:text="252" />
+
+                <TextView
+                    android:id="@+id/text_leader_a"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textAppearance="?attr/textAppearanceLabelMedium"
+                    tools:text="Chloé prend" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="@dimen/center_column"
                 android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceBodySmall"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:visibility="gone"
-                tools:text="Capot · 2 annonces"
-                tools:visibility="visible" />
+                android:layout_gravity="center_vertical"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/text_trump"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:textSize="26sp"
+                    android:textStyle="bold"
+                    tools:text="♥" />
+
+                <TextView
+                    android:id="@+id/text_round_number"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="?attr/textAppearanceLabelSmall"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    tools:text="3" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/side_b"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/bg_points"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingVertical="6dp">
+
+                <TextView
+                    android:id="@+id/text_points_b"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Belotinator.RoundPoints"
+                    tools:text="0" />
+
+                <TextView
+                    android:id="@+id/text_leader_b"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textAppearance="?attr/textAppearanceLabelMedium"
+                    android:visibility="gone" />
+            </LinearLayout>
         </LinearLayout>
 
         <TextView
-            android:id="@+id/text_points_a"
-            android:layout_width="56dp"
+            android:id="@+id/text_details"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="end"
-            android:textAppearance="@style/TextAppearance.Belotinator.RoundPoints"
-            android:textColor="@color/team_a"
-            tools:text="252" />
-
-        <TextView
-            android:id="@+id/text_points_b"
-            android:layout_width="56dp"
-            android:layout_height="wrap_content"
-            android:gravity="end"
-            android:textAppearance="@style/TextAppearance.Belotinator.RoundPoints"
-            android:textColor="@color/team_b"
-            tools:text="0" />
-
-        <Button
-            android:id="@+id/button_delete"
-            style="@style/Widget.Material3.Button.IconButton"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_marginStart="4dp"
-            android:contentDescription="@string/delete_round"
-            app:icon="@drawable/ic_delete"
-            app:iconTint="?attr/colorOnSurfaceVariant" />
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:visibility="gone"
+            tools:text="Capot · 1 annonce"
+            tools:visibility="visible" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

@@ -2,6 +2,10 @@ package com.poulpinou.belotinator.core;
 
 import androidx.annotation.NonNull;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 import com.poulpinou.belotinator.R;
 
 public enum DeclarationType {
@@ -78,13 +82,32 @@ public enum DeclarationType {
     }
 
     /**
-     * @return an index value specific to each of the 12 DeclarationTypes.
+     * @return true for the squares (four cards of the same rank).
      */
-    public int getId(){
-        for(int i = 0; i < DeclarationType.values().length; i++){
-            if(this == DeclarationType.values()[i])
-                return i;
+    public boolean isSquare() {
+        return this.name.startsWith("square_");
+    }
+
+    /**
+     * @return the sequences and the belote, in the order of their value.
+     */
+    public static List<DeclarationType> getSequences() {
+        return Arrays.asList(BELOTE, TIERCE, QUARTE, QUINTE);
+    }
+
+    /**
+     * @param type the current trump, which can change the value of some squares.
+     * @return the squares sorted from the most to the least valuable (then by rank, highest first).
+     */
+    public static List<DeclarationType> getSquaresByValue(RoundType type) {
+        List<DeclarationType> squares = new ArrayList<>();
+        for (DeclarationType declarationType : values()) {
+            if (declarationType.isSquare()) squares.add(declarationType);
         }
-        return 0;
+        squares.sort((a, b) -> {
+            int byValue = Integer.compare(b.getValue(type), a.getValue(type));
+            return byValue != 0 ? byValue : Integer.compare(b.ordinal(), a.ordinal());
+        });
+        return squares;
     }
 }

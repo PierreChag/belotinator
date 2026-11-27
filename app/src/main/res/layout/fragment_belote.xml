@@ -1,418 +1,156 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/scroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:clipToPadding="false"
-    android:padding="16dp"
+    android:orientation="vertical"
     tools:context=".fragments.BeloteFragment">
 
-    <LinearLayout
-        android:id="@+id/content"
+    <!-- ===================== SCOREBOARD (always visible during a game) ===================== -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_scoreboard"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="4dp"
+        android:visibility="gone"
+        app:cardBackgroundColor="?attr/colorSurfaceContainerHighest"
+        tools:visibility="visible">
 
-        <!-- ============================== SETUP ============================== -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/card_setup"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="20dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/setup_title"
-                    android:textAppearance="?attr/textAppearanceHeadlineSmall" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/setup_subtitle"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
-                    android:textColor="?attr/colorOnSurfaceVariant" />
-
-                <LinearLayout
-                    android:id="@+id/layout_not_enough_players"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:orientation="vertical"
-                    android:visibility="gone"
-                    tools:visibility="visible">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/not_enough_players"
-                        android:textAppearance="?attr/textAppearanceBodyLarge"
-                        android:textColor="?attr/colorError" />
-
-                    <Button
-                        android:id="@+id/button_manage_players"
-                        style="@style/Widget.Material3.Button.TonalButton.Icon"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="@string/manage_players"
-                        app:icon="@drawable/ic_group" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/layout_table"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="20dp"
-                    android:orientation="vertical">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:baselineAligned="false"
-                        android:orientation="horizontal">
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/seat_1"
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="6dp"
-                            android:layout_weight="1">
-
-                            <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                                android:id="@+id/seat_1_input"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="none" />
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/seat_2"
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="6dp"
-                            android:layout_weight="1">
-
-                            <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                                android:id="@+id/seat_2_input"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="none" />
-                        </com.google.android.material.textfield.TextInputLayout>
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="80dp"
-                        android:layout_marginHorizontal="32dp"
-                        android:layout_marginVertical="8dp"
-                        android:background="@drawable/bg_table"
-                        android:gravity="center"
-                        android:orientation="horizontal">
-
-                        <ImageView
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_rotate"
-                            app:tint="?attr/colorOnPrimaryContainer" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:text="@string/play_direction"
-                            android:textAppearance="?attr/textAppearanceLabelLarge"
-                            android:textColor="?attr/colorOnPrimaryContainer" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:baselineAligned="false"
-                        android:orientation="horizontal">
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/seat_4"
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="6dp"
-                            android:layout_weight="1">
-
-                            <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                                android:id="@+id/seat_4_input"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="none" />
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/seat_3"
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="6dp"
-                            android:layout_weight="1">
-
-                            <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                                android:id="@+id/seat_3_input"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="none" />
-                        </com.google.android.material.textfield.TextInputLayout>
-                    </LinearLayout>
-
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:id="@+id/input_layout_victory"
-                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:hint="@string/victory_points"
-                        app:startIconDrawable="@drawable/ic_trophy">
-
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/input_victory"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:imeOptions="actionDone"
-                            android:inputType="number"
-                            android:maxLength="6" />
-                    </com.google.android.material.textfield.TextInputLayout>
-
-                    <Button
-                        android:id="@+id/button_start"
-                        style="@style/Widget.Material3.Button.Icon"
-                        android:layout_width="match_parent"
-                        android:layout_height="56dp"
-                        android:layout_marginTop="20dp"
-                        android:text="@string/start_game"
-                        app:icon="@drawable/ic_play" />
-                </LinearLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- ============================== GAME ============================== -->
         <LinearLayout
-            android:id="@+id/layout_game"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:visibility="gone"
-            tools:visibility="visible">
+            android:padding="12dp">
 
-            <!-- Scoreboard -->
-            <com.google.android.material.card.MaterialCardView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardBackgroundColor="?attr/colorSurfaceContainerHigh">
+                android:baselineAligned="false"
+                android:orientation="horizontal">
 
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:baselineAligned="false"
-                        android:orientation="horizontal">
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="12dp"
-                            android:layout_weight="1"
-                            android:gravity="center_horizontal"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:id="@+id/team_a_name"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:ellipsize="end"
-                                android:gravity="center"
-                                android:maxLines="2"
-                                android:textAppearance="?attr/textAppearanceTitleSmall"
-                                android:textColor="@color/team_a"
-                                tools:text="Alice &amp; Chloé" />
-
-                            <TextView
-                                android:id="@+id/team_a_score"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:textAppearance="@style/TextAppearance.Belotinator.Score"
-                                android:textColor="@color/team_a"
-                                tools:text="1 254" />
-
-                            <com.google.android.material.progressindicator.LinearProgressIndicator
-                                android:id="@+id/team_a_progress"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
-                                android:max="1000"
-                                app:indicatorColor="@color/team_a"
-                                app:indicatorTrackGapSize="0dp"
-                                app:trackColor="@color/team_a_container"
-                                app:trackCornerRadius="4dp"
-                                app:trackStopIndicatorSize="0dp"
-                                app:trackThickness="6dp" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:layout_weight="1"
-                            android:gravity="center_horizontal"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:id="@+id/team_b_name"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:ellipsize="end"
-                                android:gravity="center"
-                                android:maxLines="2"
-                                android:textAppearance="?attr/textAppearanceTitleSmall"
-                                android:textColor="@color/team_b"
-                                tools:text="Bob &amp; David" />
-
-                            <TextView
-                                android:id="@+id/team_b_score"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:textAppearance="@style/TextAppearance.Belotinator.Score"
-                                android:textColor="@color/team_b"
-                                tools:text="986" />
-
-                            <com.google.android.material.progressindicator.LinearProgressIndicator
-                                android:id="@+id/team_b_progress"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
-                                android:max="1000"
-                                app:indicatorColor="@color/team_b"
-                                app:indicatorTrackGapSize="0dp"
-                                app:trackColor="@color/team_b_container"
-                                app:trackCornerRadius="4dp"
-                                app:trackStopIndicatorSize="0dp"
-                                app:trackThickness="6dp" />
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/text_goal"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:gravity="center"
-                        android:textAppearance="?attr/textAppearanceBodySmall"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        tools:text="Objectif : 3000 points" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Winner -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/card_winner"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:visibility="gone"
-                tools:visibility="visible">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:gravity="center_horizontal"
-                    android:orientation="vertical"
-                    android:padding="20dp">
-
-                    <ImageView
-                        android:id="@+id/image_trophy"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_trophy" />
+                    android:orientation="vertical">
 
                     <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="@string/winner_title"
-                        android:textAppearance="?attr/textAppearanceHeadlineSmall" />
-
-                    <TextView
-                        android:id="@+id/text_winner_team"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:gravity="center"
-                        android:textAppearance="?attr/textAppearanceTitleLarge"
+                        android:id="@+id/team_a_name"
+                        style="@style/Widget.Belotinator.TeamLabel"
                         tools:text="Alice &amp; Chloé" />
 
                     <TextView
-                        android:id="@+id/text_winner_score"
+                        android:id="@+id/team_a_score"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textAppearance="?attr/textAppearanceBodyLarge"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        tools:text="3 012 à 2 540" />
-
-                    <Button
-                        android:id="@+id/button_back_home"
-                        style="@style/Widget.Material3.Button.TonalButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:text="@string/back_home" />
+                        android:layout_marginTop="4dp"
+                        android:textAppearance="@style/TextAppearance.Belotinator.Score"
+                        android:textColor="@color/team_a_text"
+                        tools:text="1 254" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
 
-            <!-- Rounds -->
-            <TextView
-                android:id="@+id/text_rounds_title"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:layout_marginBottom="8dp"
-                android:text="@string/rounds_title"
-                android:textAppearance="?attr/textAppearanceTitleMedium" />
+                <LinearLayout
+                    android:layout_width="@dimen/center_column"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/vs"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/text_goal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="?attr/textAppearanceLabelSmall"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        tools:text="/ 3000" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/team_b_name"
+                        style="@style/Widget.Belotinator.TeamLabel"
+                        tools:text="Bob &amp; David" />
+
+                    <TextView
+                        android:id="@+id/team_b_score"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textAppearance="@style/TextAppearance.Belotinator.Score"
+                        android:textColor="@color/team_b_text"
+                        tools:text="986" />
+                </LinearLayout>
+            </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/rounds_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical" />
+                android:layout_marginTop="6dp"
+                android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/text_no_round"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginVertical="8dp"
-                android:text="@string/no_round"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/team_a_progress"
+                    style="@style/Widget.Belotinator.Progress"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    app:indicatorColor="@color/team_a"
+                    app:trackColor="@color/team_a_container" />
 
-            <!-- New round -->
+                <Space
+                    android:layout_width="@dimen/center_column"
+                    android:layout_height="1dp" />
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/team_b_progress"
+                    style="@style/Widget.Belotinator.Progress"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    app:indicatorColor="@color/team_b"
+                    app:trackColor="@color/team_b_container" />
+            </LinearLayout>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="16dp">
+
+        <LinearLayout
+            android:id="@+id/content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- ============================== SETUP ============================== -->
             <com.google.android.material.card.MaterialCardView
-                android:id="@+id/card_new_round"
+                android:id="@+id/card_setup"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp">
+                android:layout_height="wrap_content">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -421,243 +159,453 @@
                     android:padding="16dp">
 
                     <TextView
-                        android:id="@+id/text_new_round_title"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textAppearance="?attr/textAppearanceTitleLarge"
-                        tools:text="Manche 8" />
+                        android:text="@string/setup_title"
+                        android:textAppearance="?attr/textAppearanceHeadlineSmall" />
 
                     <TextView
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/setup_subtitle"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <LinearLayout
+                        android:id="@+id/layout_not_enough_players"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
-                        android:text="@string/leader"
-                        android:textAppearance="@style/TextAppearance.Belotinator.Label" />
-
-                    <com.google.android.material.chip.ChipGroup
-                        android:id="@+id/chips_leader"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        app:selectionRequired="true"
-                        app:singleSelection="true" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:layout_marginBottom="4dp"
-                        android:text="@string/trump"
-                        android:textAppearance="@style/TextAppearance.Belotinator.Label" />
-
-                    <com.google.android.material.button.MaterialButtonToggleGroup
-                        android:id="@+id/toggle_trump"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        app:selectionRequired="true"
-                        app:singleSelection="true">
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/button_club"
-                            style="@style/Widget.Belotinator.TrumpButton"
-                            android:contentDescription="@string/club_trump" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/button_diamond"
-                            style="@style/Widget.Belotinator.TrumpButton"
-                            android:contentDescription="@string/diamond_trump" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/button_heart"
-                            style="@style/Widget.Belotinator.TrumpButton"
-                            android:contentDescription="@string/heart_trump" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/button_spade"
-                            style="@style/Widget.Belotinator.TrumpButton"
-                            android:contentDescription="@string/spade_trump" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/button_without_trump"
-                            style="@style/Widget.Belotinator.TrumpButton"
-                            android:contentDescription="@string/without_trump" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/button_all_trump"
-                            style="@style/Widget.Belotinator.TrumpButton"
-                            android:contentDescription="@string/all_trumps" />
-                    </com.google.android.material.button.MaterialButtonToggleGroup>
-
-                    <TextView
-                        android:id="@+id/text_trump_name"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:textAppearance="?attr/textAppearanceBodySmall"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        tools:text="Cœur" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="@string/first_player"
-                        android:textAppearance="@style/TextAppearance.Belotinator.Label" />
-
-                    <com.google.android.material.chip.ChipGroup
-                        android:id="@+id/chips_first"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        app:selectionRequired="true"
-                        app:singleSelection="true" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:orientation="vertical"
+                        android:visibility="gone">
 
                         <TextView
-                            android:layout_width="0dp"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/declarations"
-                            android:textAppearance="@style/TextAppearance.Belotinator.Label" />
+                            android:text="@string/not_enough_players"
+                            android:textAppearance="?attr/textAppearanceBodyLarge"
+                            android:textColor="?attr/colorError" />
 
                         <Button
-                            android:id="@+id/button_add_declaration"
-                            style="@style/Widget.Material3.Button.TextButton.Icon"
+                            android:id="@+id/button_manage_players"
+                            style="@style/Widget.Material3.Button.TonalButton.Icon"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/add"
-                            app:icon="@drawable/ic_add" />
+                            android:layout_marginTop="8dp"
+                            android:text="@string/manage_players"
+                            app:icon="@drawable/ic_group" />
                     </LinearLayout>
-
-                    <com.google.android.material.chip.ChipGroup
-                        android:id="@+id/chips_declarations"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:layout_marginBottom="4dp"
-                        android:text="@string/points_label"
-                        android:textAppearance="@style/TextAppearance.Belotinator.Label" />
 
                     <LinearLayout
+                        android:id="@+id/layout_table"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:baselineAligned="false"
-                        android:orientation="horizontal">
+                        android:layout_marginTop="16dp"
+                        android:orientation="vertical">
 
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/input_layout_points_a"
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                            android:layout_width="0dp"
+                        <LinearLayout
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginEnd="6dp"
-                            android:layout_weight="1"
-                            app:boxStrokeColor="@color/team_a"
-                            app:expandedHintEnabled="false"
-                            app:hintTextColor="@color/team_a">
+                            android:baselineAligned="false"
+                            android:orientation="horizontal">
 
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/input_points_a"
-                                android:layout_width="match_parent"
+                            <include
+                                android:id="@+id/seat_1"
+                                layout="@layout/item_seat"
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:gravity="center"
-                                android:imeOptions="actionDone"
-                                android:inputType="number"
-                                android:maxLength="3"
-                                android:textAppearance="?attr/textAppearanceHeadlineSmall" />
-                        </com.google.android.material.textfield.TextInputLayout>
+                                android:layout_marginEnd="6dp"
+                                android:layout_weight="1" />
 
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/input_layout_points_b"
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="6dp"
-                            android:layout_weight="1"
-                            app:boxStrokeColor="@color/team_b"
-                            app:expandedHintEnabled="false"
-                            app:hintTextColor="@color/team_b">
-
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/input_points_b"
-                                android:layout_width="match_parent"
+                            <include
+                                android:id="@+id/seat_2"
+                                layout="@layout/item_seat"
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:gravity="center"
-                                android:imeOptions="actionDone"
-                                android:inputType="number"
-                                android:maxLength="3"
-                                android:textAppearance="?attr/textAppearanceHeadlineSmall" />
-                        </com.google.android.material.textfield.TextInputLayout>
-                    </LinearLayout>
+                                android:layout_marginStart="6dp"
+                                android:layout_weight="1" />
+                        </LinearLayout>
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:layout_marginBottom="4dp"
-                        android:text="@string/round_score"
-                        android:textAppearance="@style/TextAppearance.Belotinator.Label" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:baselineAligned="false"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:id="@+id/final_points_a"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="6dp"
-                            android:layout_weight="1"
-                            android:background="@drawable/bg_points"
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="88dp"
+                            android:layout_marginHorizontal="24dp"
+                            android:layout_marginVertical="10dp"
+                            android:background="@drawable/bg_table"
                             android:gravity="center"
-                            android:paddingVertical="8dp"
-                            android:textAppearance="@style/TextAppearance.Belotinator.Score"
-                            android:textColor="@color/team_a"
-                            tools:text="182" />
+                            android:orientation="horizontal">
 
-                        <TextView
-                            android:id="@+id/final_points_b"
-                            android:layout_width="0dp"
+                            <ImageView
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_rotate"
+                                app:tint="@color/on_table" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="10dp"
+                                android:text="@string/play_direction"
+                                android:textAppearance="?attr/textAppearanceTitleLarge"
+                                android:textColor="@color/on_table" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="6dp"
-                            android:layout_weight="1"
-                            android:background="@drawable/bg_points"
-                            android:gravity="center"
-                            android:paddingVertical="8dp"
-                            android:textAppearance="@style/TextAppearance.Belotinator.Score"
-                            android:textColor="@color/team_b"
-                            tools:text="0" />
+                            android:baselineAligned="false"
+                            android:orientation="horizontal">
+
+                            <include
+                                android:id="@+id/seat_4"
+                                layout="@layout/item_seat"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="6dp"
+                                android:layout_weight="1" />
+
+                            <include
+                                android:id="@+id/seat_3"
+                                layout="@layout/item_seat"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:layout_weight="1" />
+                        </LinearLayout>
+
+                        <Button
+                            android:id="@+id/button_start"
+                            style="@style/Widget.Material3.Button.Icon"
+                            android:layout_width="match_parent"
+                            android:layout_height="56dp"
+                            android:layout_marginTop="20dp"
+                            android:text="@string/start_game"
+                            app:icon="@drawable/ic_play" />
                     </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/text_points_tips"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:gravity="center"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        tools:text="Alice doit marquer au moins 82 points." />
-
-                    <Button
-                        android:id="@+id/button_save_round"
-                        style="@style/Widget.Material3.Button.Icon"
-                        android:layout_width="match_parent"
-                        android:layout_height="56dp"
-                        android:layout_marginTop="12dp"
-                        android:text="@string/save_round"
-                        app:icon="@drawable/ic_check" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
+
+            <!-- ============================== GAME ============================== -->
+            <LinearLayout
+                android:id="@+id/layout_game"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <!-- Winner -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_winner"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical"
+                        android:padding="20dp">
+
+                        <ImageView
+                            android:id="@+id/image_trophy"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_trophy" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="@string/winner_title"
+                            android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+
+                        <TextView
+                            android:id="@+id/text_winner_team"
+                            style="@style/Widget.Belotinator.TeamLabel"
+                            android:layout_marginTop="8dp"
+                            tools:text="Alice &amp; Chloé" />
+
+                        <TextView
+                            android:id="@+id/text_winner_score"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:textAppearance="?attr/textAppearanceBodyLarge"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            tools:text="3 012 à 2 540" />
+
+                        <Button
+                            android:id="@+id/button_back_home"
+                            style="@style/Widget.Material3.Button.TonalButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:text="@string/back_home" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Rounds -->
+                <TextView
+                    android:id="@+id/text_rounds_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/rounds_title"
+                    android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+                <TextView
+                    android:id="@+id/text_rounds_hint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:text="@string/rounds_hint"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+                <LinearLayout
+                    android:id="@+id/rounds_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <TextView
+                    android:id="@+id/text_no_round"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="8dp"
+                    android:text="@string/no_round"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+                <!-- New round -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_new_round"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:id="@+id/text_new_round_title"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="?attr/textAppearanceTitleLarge"
+                            tools:text="Manche 8" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:text="@string/leader"
+                            android:textAppearance="@style/TextAppearance.Belotinator.Label" />
+
+                        <com.google.android.material.chip.ChipGroup
+                            android:id="@+id/chips_leader"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            app:selectionRequired="true"
+                            app:singleSelection="true" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:layout_marginBottom="6dp"
+                            android:text="@string/trump"
+                            android:textAppearance="@style/TextAppearance.Belotinator.Label" />
+
+                        <LinearLayout
+                            android:id="@+id/layout_trumps"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal" />
+
+                        <TextView
+                            android:id="@+id/text_trump_name"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:gravity="center"
+                            android:textAppearance="?attr/textAppearanceLabelLarge"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            tools:text="Cœur" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="@string/first_player"
+                            android:textAppearance="@style/TextAppearance.Belotinator.Label" />
+
+                        <com.google.android.material.chip.ChipGroup
+                            android:id="@+id/chips_first"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            app:selectionRequired="true"
+                            app:singleSelection="true" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/declarations"
+                                android:textAppearance="@style/TextAppearance.Belotinator.Label" />
+
+                            <Button
+                                android:id="@+id/button_add_declaration"
+                                style="@style/Widget.Material3.Button.TextButton.Icon"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/add"
+                                app:icon="@drawable/ic_add" />
+                        </LinearLayout>
+
+                        <com.google.android.material.chip.ChipGroup
+                            android:id="@+id/chips_declarations"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:layout_marginBottom="4dp"
+                            android:text="@string/points_label"
+                            android:textAppearance="@style/TextAppearance.Belotinator.Label" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:baselineAligned="false"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.textfield.TextInputLayout
+                                android:id="@+id/input_layout_points_a"
+                                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="6dp"
+                                android:layout_weight="1"
+                                app:boxStrokeColor="@color/team_a_text"
+                                app:boxStrokeWidth="2dp"
+                                app:expandedHintEnabled="false"
+                                app:hintTextColor="@color/team_a_text">
+
+                                <com.google.android.material.textfield.TextInputEditText
+                                    android:id="@+id/input_points_a"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center"
+                                    android:imeOptions="actionDone"
+                                    android:inputType="number"
+                                    android:maxLength="3"
+                                    android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+                            </com.google.android.material.textfield.TextInputLayout>
+
+                            <com.google.android.material.textfield.TextInputLayout
+                                android:id="@+id/input_layout_points_b"
+                                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:layout_weight="1"
+                                app:boxStrokeColor="@color/team_b_text"
+                                app:boxStrokeWidth="2dp"
+                                app:expandedHintEnabled="false"
+                                app:hintTextColor="@color/team_b_text">
+
+                                <com.google.android.material.textfield.TextInputEditText
+                                    android:id="@+id/input_points_b"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center"
+                                    android:imeOptions="actionDone"
+                                    android:inputType="number"
+                                    android:maxLength="3"
+                                    android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+                            </com.google.android.material.textfield.TextInputLayout>
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:layout_marginBottom="4dp"
+                            android:text="@string/round_score"
+                            android:textAppearance="@style/TextAppearance.Belotinator.Label" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:baselineAligned="false"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/final_points_a"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="6dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_points"
+                                android:gravity="center"
+                                android:paddingVertical="8dp"
+                                android:textAppearance="@style/TextAppearance.Belotinator.Score"
+                                android:textColor="@color/team_a_text"
+                                tools:text="182" />
+
+                            <TextView
+                                android:id="@+id/final_points_b"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_points"
+                                android:gravity="center"
+                                android:paddingVertical="8dp"
+                                android:textAppearance="@style/TextAppearance.Belotinator.Score"
+                                android:textColor="@color/team_b_text"
+                                tools:text="0" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/text_points_tips"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:gravity="center"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            tools:text="Alice doit marquer au moins 82 points." />
+
+                        <Button
+                            android:id="@+id/button_save_round"
+                            style="@style/Widget.Material3.Button.Icon"
+                            android:layout_width="match_parent"
+                            android:layout_height="56dp"
+                            android:layout_marginTop="12dp"
+                            android:text="@string/save_round"
+                            app:icon="@drawable/ic_check" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
         </LinearLayout>
-    </LinearLayout>
-</androidx.core.widget.NestedScrollView>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

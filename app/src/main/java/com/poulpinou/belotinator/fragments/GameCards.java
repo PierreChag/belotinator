@@ -1,7 +1,6 @@
 package com.poulpinou.belotinator.fragments;
 
 import android.content.Context;
-import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -36,29 +35,31 @@ final class GameCards {
 
         card.textTeamA.setText(UiUtils.teamName(context, belote, true));
         card.textTeamB.setText(UiUtils.teamName(context, belote, false));
+        UiUtils.styleTeamLabel(card.textTeamA, true);
+        UiUtils.styleTeamLabel(card.textTeamB, false);
         card.textScoreA.setText(UiUtils.formatPoints(belote.getTeamAPoints()));
         card.textScoreB.setText(UiUtils.formatPoints(belote.getTeamBPoints()));
 
         if (belote.isFinished()) {
             boolean teamAWon = belote.getBeloteResult() == Utils.Result.TEAM_A_WON;
-            markWinner(context, teamAWon ? card.textTeamA : card.textTeamB, teamAWon);
-            (teamAWon ? card.textTeamB : card.textTeamA).setAlpha(0.7f);
-            (teamAWon ? card.textScoreB : card.textScoreA).setAlpha(0.7f);
+            markWinner(context, teamAWon ? card.textScoreA : card.textScoreB, teamAWon);
+            (teamAWon ? card.textTeamB : card.textTeamA).setAlpha(0.6f);
+            (teamAWon ? card.textScoreB : card.textScoreA).setAlpha(0.6f);
         }
 
         card.getRoot().setOnClickListener(onClick);
         return card.getRoot();
     }
 
-    private static void markWinner(@NonNull Context context, @NonNull TextView teamText, boolean teamA) {
+    /** Puts a trophy before the score of the winning team. */
+    private static void markWinner(@NonNull Context context, @NonNull TextView score, boolean teamA) {
         Drawable trophy = ContextCompat.getDrawable(context, R.drawable.ic_trophy);
         if (trophy != null) {
             trophy = trophy.mutate();
-            trophy.setTint(UiUtils.teamColor(context, teamA));
-            int size = UiUtils.dp(context, 18);
+            trophy.setTint(UiUtils.teamText(context, teamA));
+            int size = UiUtils.dp(context, 22);
             trophy.setBounds(0, 0, size, size);
-            teamText.setCompoundDrawablesRelative(trophy, null, null, null);
+            score.setCompoundDrawablesRelative(trophy, null, null, null);
         }
-        teamText.setTypeface(teamText.getTypeface(), Typeface.BOLD);
     }
 }

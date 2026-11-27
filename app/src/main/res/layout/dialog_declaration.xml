@@ -8,7 +8,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingHorizontal="24dp"
+        android:paddingHorizontal="20dp"
         android:paddingTop="8dp">
 
         <TextView
@@ -21,7 +21,6 @@
             android:id="@+id/chips_player"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:chipSpacingVertical="0dp"
             app:selectionRequired="true"
             app:singleSelection="true" />
 
@@ -29,15 +28,26 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="@string/declaration_type"
+            android:text="@string/declaration_sequences"
             android:textAppearance="@style/TextAppearance.Belotinator.Label" />
 
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chips_declaration"
+        <LinearLayout
+            android:id="@+id/layout_sequences"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:chipSpacingVertical="0dp"
-            app:selectionRequired="true"
-            app:singleSelection="true" />
+            android:orientation="vertical" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/declaration_squares"
+            android:textAppearance="@style/TextAppearance.Belotinator.Label" />
+
+        <LinearLayout
+            android:id="@+id/layout_squares"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

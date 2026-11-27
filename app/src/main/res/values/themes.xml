@@ -35,6 +35,27 @@
         <item name="colorPrimaryInverse">@color/md_inverse_primary</item>
 
         <item name="materialCardViewStyle">@style/Widget.Belotinator.Card</item>
+        <item name="extendedFloatingActionButtonStyle">@style/Widget.Belotinator.Fab</item>
+    </style>
+
+    <!-- Dark grey top bar with white text, as in the first version. -->
+    <style name="Widget.Belotinator.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="android:background">@color/app_bar</item>
+        <item name="titleTextColor">@color/on_app_bar</item>
+        <item name="android:theme">@style/ThemeOverlay.Belotinator.Toolbar</item>
+    </style>
+
+    <style name="ThemeOverlay.Belotinator.Toolbar" parent="ThemeOverlay.Material3.Dark.ActionBar">
+        <item name="colorControlNormal">@color/on_app_bar</item>
+        <item name="colorOnSurface">@color/on_app_bar</item>
+        <item name="colorOnSurfaceVariant">@color/on_app_bar</item>
+    </style>
+
+    <!-- Red floating button (red was the accent colour of the first version). -->
+    <style name="Widget.Belotinator.Fab" parent="Widget.Material3.ExtendedFloatingActionButton.Icon.Primary">
+        <item name="backgroundTint">?attr/colorSecondary</item>
+        <item name="android:textColor">?attr/colorOnSecondary</item>
+        <item name="iconTint">?attr/colorOnSecondary</item>
     </style>
 
     <style name="Widget.Belotinator.Card" parent="Widget.Material3.CardView.Filled">
@@ -46,20 +67,28 @@
         <item name="shapeAppearance">@style/ShapeAppearance.Material3.Corner.Medium</item>
     </style>
 
-    <!-- One of the 6 trump buttons of the new round form. -->
-    <style name="Widget.Belotinator.TrumpButton" parent="Widget.Material3.Button.OutlinedButton.Icon">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">56dp</item>
-        <item name="android:layout_weight">1</item>
-        <item name="android:minWidth">0dp</item>
-        <item name="android:paddingStart">0dp</item>
-        <item name="android:paddingEnd">0dp</item>
-        <item name="android:insetTop">0dp</item>
-        <item name="android:insetBottom">0dp</item>
-        <item name="iconGravity">textStart</item>
-        <item name="iconPadding">0dp</item>
-        <item name="iconSize">30dp</item>
-        <item name="iconTint">@null</item>
+    <!-- Team name written on a pill of the team colour, as in the first version. -->
+    <style name="Widget.Belotinator.TeamLabel" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_pill</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingBottom">4dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textAppearance">?attr/textAppearanceTitleMedium</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Widget.Belotinator.Progress" parent="Widget.Material3.LinearProgressIndicator">
+        <item name="android:max">1000</item>
+        <item name="trackThickness">6dp</item>
+        <item name="trackCornerRadius">3dp</item>
+        <item name="trackStopIndicatorSize">0dp</item>
+        <item name="indicatorTrackGapSize">0dp</item>
     </style>
 
     <!-- Section title used inside forms. -->

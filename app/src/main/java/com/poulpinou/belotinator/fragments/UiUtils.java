@@ -2,10 +2,6 @@ package com.poulpinou.belotinator.fragments;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
-import android.graphics.Color;
-import android.graphics.drawable.Drawable;
-import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.LayerDrawable;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.TypedValue;
@@ -13,10 +9,9 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodManager;
-import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.annotation.ColorInt;
-import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 
@@ -25,6 +20,7 @@ import com.google.android.material.color.MaterialColors;
 import com.poulpinou.belotinator.R;
 import com.poulpinou.belotinator.core.Belote;
 import com.poulpinou.belotinator.core.Player;
+import com.poulpinou.belotinator.core.RoundType;
 
 import java.text.NumberFormat;
 import java.util.Locale;
@@ -41,21 +37,42 @@ public final class UiUtils {
         return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, dp, context.getResources().getDisplayMetrics()));
     }
 
-    // ---------------------------------------------------------------- Colours
+    // ---------------------------------------------------------------- Team colours
+    // Each team has a strong "fill" colour (cyan / orange of the first version, with black text on it),
+    // a colour for texts written on the background, and a light container colour.
 
     @ColorInt
-    public static int teamColor(@NonNull Context context, boolean teamA) {
+    public static int teamFill(@NonNull Context context, boolean teamA) {
         return ContextCompat.getColor(context, teamA ? R.color.team_a : R.color.team_b);
     }
 
     @ColorInt
-    public static int teamContainerColor(@NonNull Context context, boolean teamA) {
+    public static int onTeamFill(@NonNull Context context, boolean teamA) {
+        return ContextCompat.getColor(context, teamA ? R.color.on_team_a : R.color.on_team_b);
+    }
+
+    @ColorInt
+    public static int teamText(@NonNull Context context, boolean teamA) {
+        return ContextCompat.getColor(context, teamA ? R.color.team_a_text : R.color.team_b_text);
+    }
+
+    @ColorInt
+    public static int teamContainer(@NonNull Context context, boolean teamA) {
         return ContextCompat.getColor(context, teamA ? R.color.team_a_container : R.color.team_b_container);
     }
 
     @ColorInt
-    public static int onTeamContainerColor(@NonNull Context context, boolean teamA) {
+    public static int onTeamContainer(@NonNull Context context, boolean teamA) {
         return ContextCompat.getColor(context, teamA ? R.color.on_team_a_container : R.color.on_team_b_container);
+    }
+
+    /**
+     * Colours a TextView styled with Widget.Belotinator.TeamLabel: team name on a pill of the team colour.
+     */
+    public static void styleTeamLabel(@NonNull TextView label, boolean teamA) {
+        Context context = label.getContext();
+        label.setBackgroundTintList(ColorStateList.valueOf(teamFill(context, teamA)));
+        label.setTextColor(onTeamFill(context, teamA));
     }
 
     // ---------------------------------------------------------------- Texts
@@ -83,46 +100,24 @@ public final class UiUtils {
         return trimmed.substring(0, trimmed.offsetByCodePoints(0, 1)).toUpperCase(Locale.getDefault());
     }
 
-    // ---------------------------------------------------------------- Card icons
+    // ---------------------------------------------------------------- Trumps
 
     /**
-     * The trump and declaration icons are black or red images on a transparent background.
-     * They are drawn on a small light "playing card" so that they stay readable in dark mode.
-     * @return a drawable to be used where the view sets the bounds (button icons, chip icons).
+     * Displays the symbol of the trump (♣ ♦ ♥ ♠ SA TA) in the right colour (red for hearts and diamonds).
      */
-    @NonNull
-    public static Drawable cardTile(@NonNull Context context, @DrawableRes int iconRes) {
-        Drawable icon = ContextCompat.getDrawable(context, iconRes);
-        LayerDrawable layers = new LayerDrawable(new Drawable[]{createTileBackground(context), icon});
-        int inset = dp(context, 3);
-        layers.setLayerInset(1, inset, inset, inset, inset);
-        return layers;
-    }
-
-    /**
-     * Same as {@link #cardTile(Context, int)} but for an ImageView of any size.
-     */
-    public static void applyCardTile(@NonNull ImageView imageView, @DrawableRes int iconRes) {
-        Context context = imageView.getContext();
-        imageView.setBackground(createTileBackground(context));
-        int padding = dp(context, 4);
-        imageView.setPadding(padding, padding, padding, padding);
-        imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        imageView.setImageResource(iconRes);
-    }
-
-    private static GradientDrawable createTileBackground(@NonNull Context context) {
-        GradientDrawable background = new GradientDrawable();
-        background.setColor(ContextCompat.getColor(context, R.color.card_tile));
-        background.setCornerRadius(dp(context, 6));
-        background.setStroke(Math.max(1, dp(context, 0.5f)), ContextCompat.getColor(context, R.color.card_tile_stroke));
-        return background;
+    public static void bindTrump(@NonNull TextView textView, @NonNull RoundType type) {
+        Context context = textView.getContext();
+        textView.setText(type.getSymbol());
+        textView.setTextColor(type.isRed()
+                ? ContextCompat.getColor(context, R.color.suit_red)
+                : MaterialColors.getColor(textView, com.google.android.material.R.attr.colorOnSurface));
+        textView.setContentDescription(context.getString(type.getLabelRes()));
     }
 
     // ---------------------------------------------------------------- Chips
 
     /**
-     * @return a single choice chip showing the name of a player, coloured with its team colour.
+     * @return a single choice chip showing the name of a player, filled with its team colour.
      * Its tag is the player id (1 to 4).
      */
     @NonNull
@@ -132,34 +127,35 @@ public final class UiUtils {
         chip.setTag(playerId);
         chip.setText(belote.getPlayerFromId(playerId).getName());
         // No check mark: it makes the chip wider and the chips below jump to another line.
-        // The selection is shown by the team colour filling the chip.
         chip.setCheckedIconVisible(false);
         styleTeamChip(chip, Player.isTeamA(playerId), true);
         return chip;
     }
 
     /**
-     * Colours a chip with the colours of a team.
-     * @param checkable true if the team colour must only be used when the chip is checked.
+     * Colours a chip with the colours of a team: always filled, so that the teams are obvious.
+     * @param checkable true if the chip can be selected: the strong team colour then marks the selection.
      */
     public static void styleTeamChip(@NonNull Chip chip, boolean teamA, boolean checkable) {
         Context context = chip.getContext();
-        int team = teamColor(context, teamA);
-        int container = teamContainerColor(context, teamA);
-        int onContainer = onTeamContainerColor(context, teamA);
-        int onSurface = MaterialColors.getColor(chip, com.google.android.material.R.attr.colorOnSurface);
+        int fill = teamFill(context, teamA);
+        int onFill = onTeamFill(context, teamA);
+        int container = teamContainer(context, teamA);
+        int onContainer = onTeamContainer(context, teamA);
         if (checkable) {
             int[][] states = {{android.R.attr.state_checked}, {}};
-            chip.setChipBackgroundColor(new ColorStateList(states, new int[]{container, Color.TRANSPARENT}));
-            chip.setTextColor(new ColorStateList(states, new int[]{onContainer, onSurface}));
+            chip.setChipBackgroundColor(new ColorStateList(states, new int[]{fill, container}));
+            chip.setTextColor(new ColorStateList(states, new int[]{onFill, onContainer}));
+            chip.setChipStrokeColor(new ColorStateList(states, new int[]{
+                    MaterialColors.getColor(chip, com.google.android.material.R.attr.colorOnSurface), container}));
+            chip.setChipStrokeWidth(dp(context, 2));
         } else {
             chip.setChipBackgroundColor(ColorStateList.valueOf(container));
             chip.setTextColor(onContainer);
             chip.setCloseIconTint(ColorStateList.valueOf(onContainer));
+            chip.setChipIconTint(ColorStateList.valueOf(onContainer));
+            chip.setChipStrokeWidth(0);
         }
-        chip.setChipStrokeColor(ColorStateList.valueOf(team));
-        chip.setChipStrokeWidth(dp(context, 1));
-        chip.setCheckedIconTint(ColorStateList.valueOf(onContainer));
     }
 
     // ---------------------------------------------------------------- Misc

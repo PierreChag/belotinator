@@ -81,13 +81,9 @@
 
     <!-- Game setup -->
     <string name="setup_title">Who\'s playing?</string>
-    <string name="setup_subtitle">Seat the players around the table in playing order (clockwise). Partners face each other.</string>
-    <string name="seat_hint">Player %1$d</string>
     <string name="play_direction">Playing order</string>
-    <string name="victory_points">Points to win</string>
     <string name="start_game">Start the game</string>
     <string name="error_select_player">Choose a player</string>
-    <string name="error_victory_points">Enter a number of points</string>
     <string name="not_enough_players">You need at least 4 players to start a game.</string>
     <string name="manage_players">Manage players</string>
 
@@ -96,14 +92,11 @@
     <string name="rounds_title">Rounds</string>
     <string name="no_round">No round played yet.</string>
     <string name="round_number">Round %1$d</string>
-    <string name="round_dispute">Tie · points on hold</string>
-    <string name="round_dispute_resolved">Tie</string>
     <string name="round_capot">Capot</string>
     <plurals name="round_declarations">
         <item quantity="one">%d declaration</item>
         <item quantity="other">%d declarations</item>
     </plurals>
-    <string name="delete_round">Delete the round</string>
     <string name="confirm_round_delete_title">Delete round %1$d?</string>
     <string name="confirm_round_delete_message">The scores of the game will be recomputed.</string>
     <string name="confirm_round_delete_message_finished">The scores of the game will be recomputed, and the game will be reopened if no team reaches the goal anymore.</string>
@@ -140,8 +133,6 @@
     <string name="remove_declaration">Remove the declaration</string>
     <string name="decl_belote">Belote</string>
     <string name="decl_tierce">Run of 3</string>
-    <string name="decl_quarte">Run of 4</string>
-    <string name="decl_quinte">Run of 5</string>
     <string name="decl_square_seven">Four 7s</string>
     <string name="decl_square_eight">Four 8s</string>
     <string name="decl_square_nine">Four 9s</string>
@@ -158,4 +149,44 @@
     <string name="spade_trump">Spades</string>
     <string name="without_trump">No trump</string>
     <string name="all_trumps">All trumps</string>
+
+    <!-- v2 -->
+    <string name="vs" translatable="false">VS</string>
+    <string name="setup_subtitle">Tap a seat to place a player. Partners sit face to face, the game goes clockwise.</string>
+    <string name="seat_label">Player %1$d · %2$s</string>
+    <string name="choose_player">Choose…</string>
+    <string name="seat_dialog_title">Player %1$d · %2$s</string>
+    <string name="player_on_seat">%1$s (player %2$d)</string>
+    <string name="decl_quarte">Fifty</string>
+    <string name="decl_quinte">Hundred</string>
+    <string name="declaration_sequences">Belote and runs</string>
+    <string name="declaration_squares">Four of a kind</string>
+    <string name="declaration_points">+%1$d</string>
+    <string name="leader_took">%1$s took</string>
+    <string name="leader_failed">%1$s failed</string>
+    <string name="round_dispute">Tie · points on hold</string>
+    <string name="round_dispute_resolved">Tie</string>
+    <string name="rounds_hint">Tap a round to see its details or delete it.</string>
+    <string name="round_details_title">Round %1$d · %2$s</string>
+    <string name="detail_leader">Taker: %1$s</string>
+    <string name="detail_failed">failed</string>
+    <string name="detail_first">First player: %1$s</string>
+    <string name="detail_declarations">Declarations: %1$s</string>
+    <string name="detail_no_declaration">none</string>
+    <string name="detail_raw_points">Points made: %1$d (%2$s) / %3$d (%4$s)</string>
+    <string name="detail_final_points">Score: %1$d / %2$d</string>
+    <string name="delete_round">Delete</string>
+    <string name="close">Close</string>
+    <string name="stats_fun_title">Fun facts</string>
+    <string name="stat_best_streak">Longest winning streak</string>
+    <string name="stat_nemesis">Nemesis</string>
+    <string name="stat_nemesis_value">%1$s · %2$d%% of games won against</string>
+    <string name="stat_favorite_trump">Favourite trump</string>
+    <string name="stat_favorite_trump_value">%1$s · taken %2$d times</string>
+    <string name="stat_capots">Capots made by the team</string>
+    <string name="stat_belotes">Belotes declared</string>
+    <string name="stat_biggest_round">Biggest round of the team</string>
+    <string name="stat_failed">Rounds failed as taker</string>
+    <string name="stat_take_rate">Take rate</string>
+    <string name="stat_average_taken">Average points when taking</string>
 </resources>

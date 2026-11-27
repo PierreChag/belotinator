@@ -20,8 +20,10 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.poulpinou.belotinator.R;
 import com.poulpinou.belotinator.core.Player;
+import com.poulpinou.belotinator.core.PlayerInsights;
 import com.poulpinou.belotinator.core.RoundType;
 import com.poulpinou.belotinator.databinding.FragmentPlayerStatsBinding;
+import com.poulpinou.belotinator.databinding.ItemStatRowBinding;
 import com.poulpinou.belotinator.databinding.ItemStatTileBinding;
 import com.poulpinou.belotinator.databinding.ItemStatTrumpBinding;
 
@@ -136,7 +138,7 @@ public class PlayerStatsFragment extends Fragment {
         this.binding.layoutByTrump.removeAllViews();
         for (RoundType type : RoundType.values()) {
             ItemStatTrumpBinding row = ItemStatTrumpBinding.inflate(this.getLayoutInflater(), this.binding.layoutByTrump, false);
-            UiUtils.applyCardTile(row.imageTrump, type.getIdRoundTypeImage());
+            UiUtils.bindTrump(row.textSymbol, type);
             row.textTrump.setText(type.getLabelRes());
             int taken = p.getRoundsTakenAsLeader(type);
             int won = p.getRoundsWonAsLeader(type);
@@ -146,6 +148,38 @@ public class PlayerStatsFragment extends Fragment {
             row.textRate.setText(this.percent(won, taken));
             this.binding.layoutByTrump.addView(row.getRoot());
         }
+
+        this.bindFunFacts(PlayerInsights.compute(p));
+    }
+
+    /**
+     * A few amusing statistics, computed from the finished games.
+     */
+    private void bindFunFacts(@NonNull PlayerInsights insights) {
+        this.binding.layoutFunFacts.removeAllViews();
+        this.addFunFact(R.string.stat_best_streak, String.valueOf(insights.bestWinStreak));
+        if (insights.nemesis != null) {
+            this.addFunFact(R.string.stat_nemesis, this.getString(R.string.stat_nemesis_value, insights.nemesis.getName(),
+                    UiUtils.percent(insights.nemesisWins, insights.nemesisGames)));
+        }
+        if (insights.favoriteTrump != null) {
+            this.addFunFact(R.string.stat_favorite_trump, this.getString(R.string.stat_favorite_trump_value,
+                    this.getString(insights.favoriteTrump.getLabelRes()), insights.favoriteTrumpCount));
+        }
+        this.addFunFact(R.string.stat_take_rate, this.percent(insights.roundsTaken, insights.roundsPlayed));
+        this.addFunFact(R.string.stat_average_taken, insights.roundsTaken == 0 ? "–"
+                : UiUtils.formatPoints(Math.round((float) insights.pointsWhenTaking / insights.roundsTaken)));
+        this.addFunFact(R.string.stat_failed, String.valueOf(insights.roundsFailed));
+        this.addFunFact(R.string.stat_capots, String.valueOf(insights.capots));
+        this.addFunFact(R.string.stat_belotes, String.valueOf(insights.belotes));
+        this.addFunFact(R.string.stat_biggest_round, UiUtils.formatPoints(insights.biggestRound));
+    }
+
+    private void addFunFact(int labelRes, @NonNull String value) {
+        ItemStatRowBinding row = ItemStatRowBinding.inflate(this.getLayoutInflater(), this.binding.layoutFunFacts, false);
+        row.textLabel.setText(labelRes);
+        row.textValue.setText(value);
+        this.binding.layoutFunFacts.addView(row.getRoot());
     }
 
     /**

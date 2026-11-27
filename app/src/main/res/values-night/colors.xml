@@ -1,46 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Material 3 colour scheme (dark). -->
-    <color name="md_primary">#FF6CDBAC</color>
-    <color name="md_on_primary">#FF003826</color>
-    <color name="md_primary_container">#FF005138</color>
-    <color name="md_on_primary_container">#FF89F8C7</color>
-    <color name="md_secondary">#FFB3CCBE</color>
-    <color name="md_on_secondary">#FF1F352A</color>
-    <color name="md_secondary_container">#FF354B40</color>
-    <color name="md_on_secondary_container">#FFCFE9D9</color>
-    <color name="md_tertiary">#FFA5CCDF</color>
-    <color name="md_on_tertiary">#FF073543</color>
-    <color name="md_tertiary_container">#FF244C5B</color>
-    <color name="md_on_tertiary_container">#FFC1E8FB</color>
+    <!-- Colour scheme (dark): same black / grey look. -->
+    <color name="md_primary">#FFDCDCDC</color>
+    <color name="md_on_primary">#FF1F1F1F</color>
+    <color name="md_primary_container">#FF3F3F3F</color>
+    <color name="md_on_primary_container">#FFEEEEEE</color>
+    <color name="md_secondary">#FFFF6B63</color>
+    <color name="md_on_secondary">#FF2A0002</color>
+    <color name="md_secondary_container">#FF8E1116</color>
+    <color name="md_on_secondary_container">#FFFFDAD6</color>
+    <color name="md_tertiary">#FFC4C4C4</color>
+    <color name="md_on_tertiary">#FF1F1F1F</color>
+    <color name="md_tertiary_container">#FF3F3F3F</color>
+    <color name="md_on_tertiary_container">#FFEEEEEE</color>
     <color name="md_error">#FFFFB4AB</color>
     <color name="md_on_error">#FF690005</color>
     <color name="md_error_container">#FF93000A</color>
     <color name="md_on_error_container">#FFFFDAD6</color>
-    <color name="md_background">#FF0F1512</color>
-    <color name="md_on_background">#FFDEE4DF</color>
-    <color name="md_surface">#FF0F1512</color>
-    <color name="md_on_surface">#FFDEE4DF</color>
-    <color name="md_surface_variant">#FF404943</color>
-    <color name="md_on_surface_variant">#FFBFC9C1</color>
-    <color name="md_outline">#FF8A938C</color>
-    <color name="md_outline_variant">#FF404943</color>
-    <color name="md_surface_container_lowest">#FF0A0F0D</color>
-    <color name="md_surface_container_low">#FF171D1A</color>
-    <color name="md_surface_container">#FF1B211E</color>
-    <color name="md_surface_container_high">#FF252B28</color>
-    <color name="md_surface_container_highest">#FF303633</color>
-    <color name="md_inverse_surface">#FFDEE4DF</color>
-    <color name="md_inverse_on_surface">#FF2C322E</color>
-    <color name="md_inverse_primary">#FF006C4C</color>
+    <color name="md_background">#FF1A1A1A</color>
+    <color name="md_on_background">#FFEEEEEE</color>
+    <color name="md_surface">#FF1A1A1A</color>
+    <color name="md_on_surface">#FFEEEEEE</color>
+    <color name="md_surface_variant">#FF3F3F3F</color>
+    <color name="md_on_surface_variant">#FFC4C4C4</color>
+    <color name="md_outline">#FF8F8F8F</color>
+    <color name="md_outline_variant">#FF4A4A4A</color>
+    <color name="md_surface_container_lowest">#FF141414</color>
+    <color name="md_surface_container_low">#FF262626</color>
+    <color name="md_surface_container">#FF2C2C2C</color>
+    <color name="md_surface_container_high">#FF333333</color>
+    <color name="md_surface_container_highest">#FF3F3F3F</color>
+    <color name="md_inverse_surface">#FFDCDCDC</color>
+    <color name="md_inverse_on_surface">#FF1F1F1F</color>
+    <color name="md_inverse_primary">#FF3F3F3F</color>
 
-    <color name="team_a">#FF5BD5F2</color>
-    <color name="team_a_container">#FF004E5C</color>
-    <color name="on_team_a_container">#FFB0ECFF</color>
-    <color name="team_b">#FFFFB68B</color>
-    <color name="team_b_container">#FF753400</color>
-    <color name="on_team_b_container">#FFFFDBC8</color>
+    <color name="app_bar">#FF2A2A2A</color>
+    <color name="on_app_bar">#FFFFFFFF</color>
 
-    <color name="card_tile">#FFF4F4F0</color>
-    <color name="card_tile_stroke">#00000000</color>
+    <color name="table">#FF3F3F3F</color>
+    <color name="on_table">#FFFFFFFF</color>
+
+    <color name="suit_red">#FFFF6B63</color>
+
+    <color name="team_a">#FF70D0DE</color>
+    <color name="on_team_a">#FF000000</color>
+    <color name="team_a_container">#FF14434B</color>
+    <color name="on_team_a_container">#FFD6F2F6</color>
+    <color name="team_a_text">#FF70D0DE</color>
+    <color name="team_b">#FFFF9B6D</color>
+    <color name="on_team_b">#FF000000</color>
+    <color name="team_b_container">#FF5E2A12</color>
+    <color name="on_team_b_container">#FFFFE3D6</color>
+    <color name="team_b_text">#FFFF9B6D</color>
 </resources>
