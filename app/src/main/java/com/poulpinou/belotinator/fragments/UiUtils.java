@@ -2,6 +2,7 @@ package com.poulpinou.belotinator.fragments;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.drawable.GradientDrawable;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.TypedValue;
@@ -9,6 +10,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.ColorInt;
@@ -103,15 +105,21 @@ public final class UiUtils {
     // ---------------------------------------------------------------- Trumps
 
     /**
-     * Displays the symbol of the trump (♣ ♦ ♥ ♠ SA TA) in the right colour (red for hearts and diamonds).
+     * Displays the icon of the trump (icons of the first version) on a small light "playing card",
+     * so that the black and red icons stay readable in dark mode.
      */
-    public static void bindTrump(@NonNull TextView textView, @NonNull RoundType type) {
-        Context context = textView.getContext();
-        textView.setText(type.getSymbol());
-        textView.setTextColor(type.isRed()
-                ? ContextCompat.getColor(context, R.color.suit_red)
-                : MaterialColors.getColor(textView, com.google.android.material.R.attr.colorOnSurface));
-        textView.setContentDescription(context.getString(type.getLabelRes()));
+    public static void bindTrumpIcon(@NonNull ImageView imageView, @NonNull RoundType type) {
+        Context context = imageView.getContext();
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(ContextCompat.getColor(context, R.color.card_tile));
+        background.setCornerRadius(dp(context, 8));
+        background.setStroke(Math.max(1, dp(context, 1)), MaterialColors.getColor(imageView, com.google.android.material.R.attr.colorOutlineVariant));
+        imageView.setBackground(background);
+        int padding = dp(context, 4);
+        imageView.setPadding(padding, padding, padding, padding);
+        imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        imageView.setImageResource(type.getIconRes());
+        imageView.setContentDescription(context.getString(type.getLabelRes()));
     }
 
     // ---------------------------------------------------------------- Chips

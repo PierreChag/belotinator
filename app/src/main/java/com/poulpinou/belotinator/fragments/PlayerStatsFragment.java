@@ -138,7 +138,7 @@ public class PlayerStatsFragment extends Fragment {
         this.binding.layoutByTrump.removeAllViews();
         for (RoundType type : RoundType.values()) {
             ItemStatTrumpBinding row = ItemStatTrumpBinding.inflate(this.getLayoutInflater(), this.binding.layoutByTrump, false);
-            UiUtils.bindTrump(row.textSymbol, type);
+            UiUtils.bindTrumpIcon(row.imageTrump, type);
             row.textTrump.setText(type.getLabelRes());
             int taken = p.getRoundsTakenAsLeader(type);
             int won = p.getRoundsWonAsLeader(type);

@@ -4,25 +4,23 @@ import com.poulpinou.belotinator.R;
 
 public enum RoundType {
 
-    CLUB("club", 0, 1, 162, "♣︎", false, R.string.club_trump),
-    DIAMOND("diamond", 1, 1, 162, "♦︎", true, R.string.diamond_trump),
-    HEART("heart", 2, 1, 162, "♥︎", true, R.string.heart_trump),
-    SPADE("spade", 3, 1, 162, "♠︎", false, R.string.spade_trump),
-    WITHOUT_TRUMP("without_trump", 4, 4, 130, "SA", false, R.string.without_trump),
-    ALL_TRUMP("all_trump", 5, 3, 258, "TA", false, R.string.all_trumps);
+    CLUB("club", 0, 1, 162, R.drawable.trump_club, R.string.club_trump),
+    DIAMOND("diamond", 1, 1, 162, R.drawable.trump_diamond, R.string.diamond_trump),
+    HEART("heart", 2, 1, 162, R.drawable.trump_heart, R.string.heart_trump),
+    SPADE("spade", 3, 1, 162, R.drawable.trump_spade, R.string.spade_trump),
+    WITHOUT_TRUMP("without_trump", 4, 4, 130, R.drawable.trump_without_trump, R.string.without_trump),
+    ALL_TRUMP("all_trump", 5, 3, 258, R.drawable.trump_all_trump, R.string.all_trumps);
 
     private final String name;
     private final int scoreMultiplier, id, pointsPerRound, labelRes;
-    private final String symbol;
-    private final boolean red;
+    private final int iconRes;
 
-    RoundType(String name, int id, int scoreMultiplier, int pointsPerRound, String symbol, boolean red, int labelRes) {
+    RoundType(String name, int id, int scoreMultiplier, int pointsPerRound, int iconRes, int labelRes) {
         this.name = name;
         this.id = id;
         this.scoreMultiplier = scoreMultiplier;
         this.pointsPerRound = pointsPerRound;
-        this.symbol = symbol;
-        this.red = red;
+        this.iconRes = iconRes;
         this.labelRes = labelRes;
     }
 
@@ -43,17 +41,10 @@ public enum RoundType {
     }
 
     /**
-     * @return the symbol displayed for this trump: the suit (text presentation, not emoji), "SA" or "TA".
+     * @return the icon of this trump (the icons of the first version of the app).
      */
-    public String getSymbol() {
-        return this.symbol;
-    }
-
-    /**
-     * @return true for hearts and diamonds.
-     */
-    public boolean isRed() {
-        return this.red;
+    public int getIconRes() {
+        return this.iconRes;
     }
 
     /**

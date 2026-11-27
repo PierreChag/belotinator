@@ -5,10 +5,10 @@
     <color name="md_on_primary">#FF1F1F1F</color>
     <color name="md_primary_container">#FF3F3F3F</color>
     <color name="md_on_primary_container">#FFEEEEEE</color>
-    <color name="md_secondary">#FFFF6B63</color>
-    <color name="md_on_secondary">#FF2A0002</color>
-    <color name="md_secondary_container">#FF8E1116</color>
-    <color name="md_on_secondary_container">#FFFFDAD6</color>
+    <color name="md_secondary">#FFDCDCDC</color>
+    <color name="md_on_secondary">#FF1F1F1F</color>
+    <color name="md_secondary_container">#FF3F3F3F</color>
+    <color name="md_on_secondary_container">#FFEEEEEE</color>
     <color name="md_tertiary">#FFC4C4C4</color>
     <color name="md_on_tertiary">#FF1F1F1F</color>
     <color name="md_tertiary_container">#FF3F3F3F</color>
@@ -37,8 +37,10 @@
     <color name="app_bar">#FF2A2A2A</color>
     <color name="on_app_bar">#FFFFFFFF</color>
 
-    <color name="table">#FF3F3F3F</color>
-    <color name="on_table">#FFFFFFFF</color>
+    <color name="card_tile">#FFEDEDED</color>
+
+    <color name="table">#FF2A2A2A</color>
+    <color name="on_table">#FFA0A0A0</color>
 
     <color name="suit_red">#FFFF6B63</color>
 

@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Colour scheme (light): the black / grey look of the first version of the app,
-         with red as accent (as in the logo). -->
+         red is only used for the red suits. -->
     <color name="md_primary">#FF3F3F3F</color>
     <color name="md_on_primary">#FFFFFFFF</color>
     <color name="md_primary_container">#FFDCDCDC</color>
     <color name="md_on_primary_container">#FF1F1F1F</color>
-    <color name="md_secondary">#FFD32F2F</color>
+    <color name="md_secondary">#FF3F3F3F</color>
     <color name="md_on_secondary">#FFFFFFFF</color>
-    <color name="md_secondary_container">#FFFFDAD6</color>
-    <color name="md_on_secondary_container">#FF410003</color>
+    <color name="md_secondary_container">#FFDCDCDC</color>
+    <color name="md_on_secondary_container">#FF1F1F1F</color>
     <color name="md_tertiary">#FF6F6F6F</color>
     <color name="md_on_tertiary">#FFFFFFFF</color>
     <color name="md_tertiary_container">#FFDCDCDC</color>
@@ -39,9 +39,12 @@
     <color name="app_bar">#FF3F3F3F</color>
     <color name="on_app_bar">#FFFFFFFF</color>
 
-    <!-- Card table in the middle of the "new game" screen. -->
-    <color name="table">#FF3F3F3F</color>
-    <color name="on_table">#FFFFFFFF</color>
+    <!-- Background of the card icons (trumps): always light, like a playing card. -->
+    <color name="card_tile">#FFFFFFFF</color>
+
+    <!-- Card table drawn (as a decoration) in the middle of the "new game" screen. -->
+    <color name="table">#FFE6E6E6</color>
+    <color name="on_table">#FF7A7A7A</color>
 
     <!-- Red suits (hearts and diamonds). -->
     <color name="suit_red">#FFD32F2F</color>

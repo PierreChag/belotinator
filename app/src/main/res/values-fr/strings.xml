@@ -193,4 +193,10 @@
     <string name="stat_failed">Manches dedans en preneur</string>
     <string name="stat_take_rate">Taux de prise</string>
     <string name="stat_average_taken">Points moyens quand il prend</string>
+    <!-- v3 -->
+    <string name="raw_points_made">%1$d réalisés</string>
+    <string name="result_took">Réussi</string>
+    <string name="result_failed">Dedans</string>
+    <string name="result_dispute">Litige</string>
+    <string name="leader_dispute">%1$s · litige</string>
 </resources>

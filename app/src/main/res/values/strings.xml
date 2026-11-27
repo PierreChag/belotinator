@@ -189,4 +189,10 @@
     <string name="stat_failed">Rounds failed as taker</string>
     <string name="stat_take_rate">Take rate</string>
     <string name="stat_average_taken">Average points when taking</string>
+    <!-- v3 -->
+    <string name="raw_points_made">%1$d made</string>
+    <string name="result_took">Made it</string>
+    <string name="result_failed">Failed</string>
+    <string name="result_dispute">Tie</string>
+    <string name="leader_dispute">%1$s · tie</string>
 </resources>

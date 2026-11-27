@@ -5,7 +5,9 @@
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:checkable="false"
-    app:chipIconSize="24dp"
+    app:chipIconSize="32dp"
+    app:chipMinHeight="44dp"
+    android:textAppearance="?attr/textAppearanceTitleSmall"
     app:chipIconTint="@null"
     app:chipIconVisible="true"
     app:closeIconVisible="true" />
