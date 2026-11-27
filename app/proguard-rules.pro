@@ -19,3 +19,5 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+# Fragments are instantiated by name from the navigation graph.
+-keep class com.poulpinou.belotinator.fragments.** extends androidx.fragment.app.Fragment { <init>(); }

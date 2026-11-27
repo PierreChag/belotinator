@@ -2,118 +2,136 @@ package com.poulpinou.belotinator.core;
 
 import android.util.Log;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.util.AtomicFile;
 
-import com.poulpinou.belotinator.MainActivity;
-
-import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.util.ArrayList;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
-public class Storage {
+/**
+ * Small helper around the app private storage. All the data is saved as JSON files.
+ * Writes are atomic so that a crash during a save can never corrupt a game.
+ */
+public final class Storage {
 
+    private static final String TAG = "Storage";
     public static final String PLAYERS_LIST_FILE_NAME = "players_list.json";
     public static final String BELOTES_FOLDER_NAME = "belotes";
-    private static String belotesDirectory;
+    private static final String JSON_EXTENSION = ".json";
+
+    @Nullable
+    private static File mainDirectory;
+
+    private Storage() {}
 
     /**
-     * @param directory is the address where the files are located. Use getMainDirectoryFile() to get the address of the main folder.
-     * @return a list containing the content of the folder in String format.
+     * Must be called once, before anything else, by the Application.
+     * @param directory the private files directory of the app.
      */
-    public static ArrayList<String> getAllJSONStringFromDirectory(@Nullable String directory){
-        ArrayList<String> list = new ArrayList<>();
-        if(directory != null){
-            File folder = new File(directory);
-            File[] files = folder.listFiles();
-            if(files != null){
-                for(File file : files){
-                    list.add(getJSONStringFromFile(directory, file.getName()));
-                }
-            }
-        }
-        return list;
+    public static void init(@Nullable File directory) {
+        mainDirectory = directory;
+    }
+
+    @Nullable
+    public static File getMainDirectory() {
+        return mainDirectory;
     }
 
     /**
-     * @param directory is the address where the file is located. Use getMainDirectoryFile() to get the address of the main folder.
-     * @param fileName is the full name of the file to be loaded (including the type ".json").
-     * @return the content of the file in String format.
+     * @return the directory where the Belote games are saved, created if needed. Null if unavailable.
      */
     @Nullable
-    public static String getJSONStringFromFile(@Nullable String directory, String fileName){
-        if (directory != null) {
-            File file = new File(directory, fileName);
-            StringBuilder stringBuilder = new StringBuilder();
-            try (BufferedReader br = new BufferedReader(new FileReader(file))) {
-                String line;
-                while ((line = br.readLine()) != null) {
-                    stringBuilder.append(line);
-                }
-                return stringBuilder.toString();
-            } catch (IOException e) {
-                Log.e("FileUtils", "Error reading file: " + fileName, e);
+    public static File getBelotesDirectory() {
+        if (mainDirectory == null) {
+            return null;
+        }
+        File dir = new File(mainDirectory, BELOTES_FOLDER_NAME);
+        if (!dir.exists() && !dir.mkdirs()) {
+            Log.e(TAG, "Unable to create the directory " + dir);
+            return null;
+        }
+        return dir;
+    }
+
+    /**
+     * @param directory where the files are located.
+     * @return a map "file name -> file content" of every JSON file of the directory, sorted by file name.
+     */
+    @NonNull
+    public static Map<String, String> readAllJsonFiles(@Nullable File directory) {
+        Map<String, String> result = new LinkedHashMap<>();
+        if (directory == null) {
+            return result;
+        }
+        File[] files = directory.listFiles((dir, name) -> name.endsWith(JSON_EXTENSION));
+        if (files == null) {
+            return result;
+        }
+        Arrays.sort(files);
+        for (File file : files) {
+            String content = readFile(directory, file.getName());
+            if (content != null) {
+                result.put(file.getName(), content);
             }
         }
-        return null;
+        return result;
+    }
+
+    /**
+     * @return the content of the file, or null if it doesn't exist or can't be read.
+     */
+    @Nullable
+    public static String readFile(@Nullable File directory, @NonNull String fileName) {
+        if (directory == null) {
+            return null;
+        }
+        File file = new File(directory, fileName);
+        AtomicFile atomicFile = new AtomicFile(file);
+        if (!file.exists() && !atomicFile.getBaseFile().exists()) {
+            return null;
+        }
+        try {
+            return new String(atomicFile.readFully(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            Log.e(TAG, "Error reading file: " + fileName, e);
+            return null;
+        }
+    }
+
+    /**
+     * Saves the content in the file atomically (the previous version is kept if the write fails).
+     */
+    public static void writeFile(@Nullable File directory, @NonNull String fileName, @NonNull String content) {
+        if (directory == null) {
+            return;
+        }
+        AtomicFile atomicFile = new AtomicFile(new File(directory, fileName));
+        FileOutputStream stream = null;
+        try {
+            stream = atomicFile.startWrite();
+            stream.write(content.getBytes(StandardCharsets.UTF_8));
+            atomicFile.finishWrite(stream);
+        } catch (IOException e) {
+            Log.e(TAG, "Error saving file: " + fileName, e);
+            if (stream != null) {
+                atomicFile.failWrite(stream);
+            }
+        }
     }
 
     /**
      * Deletes the file with the given name in the directory.
-     * @param directory where the file is located.
-     * @param fileName the name of the file to be deleted.
      */
-    public static void deleteFile(@Nullable String directory, String fileName){
-        if (fileName != null && !fileName.isEmpty() && directory != null) {
-            File file = new File(directory, fileName);
-            if (file.exists()) {
-                boolean deleted = file.delete();
-                if (!deleted) {
-                    Log.e("FileUtils", "Failed to delete file: " + fileName);
-                }
-            } else {
-                Log.w("FileUtils", "File not found: " + fileName);
-            }
-        } else {
-            Log.e("FileUtils", "File name is null or empty. Cannot delete file.");
+    public static void deleteFile(@Nullable File directory, @Nullable String fileName) {
+        if (directory == null || fileName == null || fileName.isEmpty()) {
+            return;
         }
-    }
-
-    /**
-     * @param directory is the address where the file must be saved. Use getMainDirectoryFile() to get the address of the main folder.
-     * @param fileName is the full name of the file to be saved (including the type ".json").
-     * @param jsonInString is the JSON content to be saved, converted in String format.
-     */
-    public static void saveJSONStringToFile(String directory, String fileName, String jsonInString){
-        if (directory != null) {
-            File file = new File(directory, fileName);
-            try (FileWriter fileWriter = new FileWriter(file)) {
-                fileWriter.write(jsonInString);
-            } catch (IOException e) {
-                Log.e("FileUtils", "Error saving file: " + fileName, e);
-            }
-        }
-    }
-
-    /**
-     * @return the String address of the directory where the Belote games are saved.
-     */
-    @Nullable
-    public static String getBelotesDirectory(){
-        if(belotesDirectory == null){
-            File dir;
-            belotesDirectory = MainActivity.mainDirectory + "/" + BELOTES_FOLDER_NAME;
-            dir = new File(belotesDirectory);
-            // We need to check if this directory exists
-            if(!dir.exists()) {
-                // Make it, if it doesn't exit
-                if(!dir.mkdirs()){
-                    belotesDirectory = null;
-                }
-            }
-        }
-        return belotesDirectory;
+        new AtomicFile(new File(directory, fileName)).delete();
     }
 }

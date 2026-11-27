@@ -1,12 +1,6 @@
 package com.poulpinou.belotinator.fragments;
 
-import android.app.AlertDialog;
-import android.content.Context;
 import android.os.Bundle;
-
-import androidx.annotation.NonNull;
-import androidx.fragment.app.Fragment;
-
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -14,94 +8,164 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 
-import com.poulpinou.belotinator.ActionBarTitleSetter;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.ActionBar;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.MenuProvider;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.Lifecycle;
+import androidx.navigation.fragment.NavHostFragment;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.poulpinou.belotinator.R;
 import com.poulpinou.belotinator.core.Player;
+import com.poulpinou.belotinator.core.RoundType;
+import com.poulpinou.belotinator.databinding.FragmentPlayerStatsBinding;
+import com.poulpinou.belotinator.databinding.ItemStatTileBinding;
+import com.poulpinou.belotinator.databinding.ItemStatTrumpBinding;
+
+import java.util.UUID;
 
 public class PlayerStatsFragment extends Fragment {
 
-    // TODO: Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
-    public static Player selectedPlayer;
+    private static final String ARG_PLAYER_UUID = "playerUuid";
 
-    // TODO: Rename and change types of parameters
-    private String mParam1;
-    private String mParam2;
+    private FragmentPlayerStatsBinding binding;
+    private Player player;
 
-    public PlayerStatsFragment() {
-        // Required empty public constructor
+    @NonNull
+    public static Bundle args(@NonNull Player player) {
+        Bundle bundle = new Bundle();
+        bundle.putString(ARG_PLAYER_UUID, player.getUuid().toString());
+        return bundle;
+    }
+
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        this.binding = FragmentPlayerStatsBinding.inflate(inflater, container, false);
+        return this.binding.getRoot();
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        this.player = findPlayer(this.getArguments());
+        if (this.player == null) {
+            // The player doesn't exist anymore (deleted, or invalid state after a restore).
+            NavHostFragment.findNavController(this).navigateUp();
+            return;
+        }
+        ActionBar actionBar = ((AppCompatActivity) this.requireActivity()).getSupportActionBar();
+        if (actionBar != null) {
+            actionBar.setTitle(this.player.getName());
+        }
+        this.setupMenu();
+        this.bindStats();
+    }
+
+    @Nullable
+    private static Player findPlayer(@Nullable Bundle args) {
+        if (args == null || args.getString(ARG_PLAYER_UUID) == null) return null;
+        try {
+            return Player.findByUUID(UUID.fromString(args.getString(ARG_PLAYER_UUID)));
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    private void setupMenu() {
+        this.requireActivity().addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
+                menuInflater.inflate(R.menu.menu_delete, menu);
+                menu.findItem(R.id.action_delete).setTitle(R.string.delete_player);
+            }
+
+            @Override
+            public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
+                if (menuItem.getItemId() == R.id.action_delete) {
+                    confirmDelete();
+                    return true;
+                }
+                return false;
+            }
+        }, this.getViewLifecycleOwner(), Lifecycle.State.RESUMED);
+    }
+
+    private void confirmDelete() {
+        new MaterialAlertDialogBuilder(this.requireContext())
+                .setTitle(this.getString(R.string.confirm_player_delete_title, this.player.getName()))
+                .setMessage(R.string.confirm_player_delete)
+                .setPositiveButton(R.string.delete, (dialog, which) -> {
+                    Player.removePlayer(this.player);
+                    NavHostFragment.findNavController(this).navigateUp();
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void bindStats() {
+        Player p = this.player;
+        PlayersFragment.bindPlayerSummary(this, p, this.binding.textAvatar, this.binding.textName, this.binding.textSummary);
+
+        boolean hasStats = p.getPlayedGames() > 0;
+        this.binding.textEmpty.setVisibility(hasStats ? View.GONE : View.VISIBLE);
+        this.binding.layoutStats.setVisibility(hasStats ? View.VISIBLE : View.GONE);
+        if (!hasStats) return;
+
+        this.bindTile(this.binding.tileWinRate, this.percent(p.getWonGames(), p.getPlayedGames()), R.string.stats_wins,
+                p.getWonGames() + " / " + p.getPlayedGames());
+        this.bindTile(this.binding.tileRoundsTaken, UiUtils.formatPoints(p.getRoundsTakenAsLeader()), R.string.stats_rounds_taken, null);
+        this.bindTile(this.binding.tileLeaderSuccess, this.percent(p.getRoundsWonAsLeader(), p.getRoundsTakenAsLeader()), R.string.stats_leader_success,
+                p.getRoundsWonAsLeader() + " / " + p.getRoundsTakenAsLeader());
+        this.bindTile(this.binding.tileDefenseSuccess, this.percent(p.getRoundsWonAsDefender(), p.getRoundsAsDefender()), R.string.stats_defense_success,
+                p.getRoundsWonAsDefender() + " / " + p.getRoundsAsDefender());
+        this.bindTile(this.binding.tileDeclarations, UiUtils.formatPoints(p.getTotalDeclarationPoints()), R.string.stats_declarations, null);
+        this.bindTile(this.binding.tileSquareJacks, String.valueOf(p.getSquaredJacks()), R.string.stats_square_jacks, null);
+
+        Player teammate = p.getBestTeammate();
+        Player.StatsWithPlayer together = teammate == null ? null : p.getStatsWith(teammate);
+        if (together == null) {
+            this.binding.cardBestTeammate.setVisibility(View.GONE);
+        } else {
+            this.binding.textBestTeammate.setText(this.getString(R.string.stats_best_teammate_value, teammate.getName(),
+                    UiUtils.percent(together.numberOfBelotesWonInMyTeam, together.numberOfBelotesInMyTeam)));
+        }
+
+        this.binding.layoutByTrump.removeAllViews();
+        for (RoundType type : RoundType.values()) {
+            ItemStatTrumpBinding row = ItemStatTrumpBinding.inflate(this.getLayoutInflater(), this.binding.layoutByTrump, false);
+            UiUtils.applyCardTile(row.imageTrump, type.getIdRoundTypeImage());
+            row.textTrump.setText(type.getLabelRes());
+            int taken = p.getRoundsTakenAsLeader(type);
+            int won = p.getRoundsWonAsLeader(type);
+            row.textDetail.setText(this.getString(R.string.dot_separated,
+                    this.getResources().getQuantityString(R.plurals.stats_rounds_taken, taken, taken),
+                    this.getResources().getQuantityString(R.plurals.stats_rounds_won, won, won)));
+            row.textRate.setText(this.percent(won, taken));
+            this.binding.layoutByTrump.addView(row.getRoot());
+        }
     }
 
     /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @param param1 Parameter 1.
-     * @param param2 Parameter 2.
-     * @return A new instance of fragment PlayerStatsFragment.
+     * @return the rate in percent, or a dash if there is no data.
      */
-    // TODO: Rename and change types and number of parameters
-    public static PlayerStatsFragment newInstance(String param1, String param2) {
-        PlayerStatsFragment fragment = new PlayerStatsFragment();
-        Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, param1);
-        args.putString(ARG_PARAM2, param2);
-        fragment.setArguments(args);
-        return fragment;
+    private String percent(int part, int total) {
+        if (total <= 0) return "–";
+        return this.getString(R.string.percent, UiUtils.percent(part, total));
+    }
+
+    private void bindTile(@NonNull ItemStatTileBinding tile, @NonNull String value, int labelRes, @Nullable String detail) {
+        tile.textValue.setText(value);
+        tile.textLabel.setText(labelRes);
+        tile.textDetail.setVisibility(detail == null ? View.GONE : View.VISIBLE);
+        tile.textDetail.setText(detail);
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_player_stats, container, false);
-    }
-
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        this.setHasOptionsMenu(true);
-        if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
-        }
-    }
-
-    @Override
-    public void onCreateOptionsMenu(@NonNull Menu menu, MenuInflater inflater) {
-        inflater.inflate(R.menu.menu_delete, menu);
-        super.onCreateOptionsMenu(menu, inflater);
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        int id = item.getItemId();
-        if (id == R.id.action_delete) {
-            AlertDialog.Builder builder = new AlertDialog.Builder(this.getActivity());
-            builder.setTitle(R.string.warning);
-            builder.setMessage(this.getString(R.string.confirm_player_delete, selectedPlayer.getName()));
-            builder.setPositiveButton(R.string.yes, (dialog, id1) -> {
-                dialog.dismiss();
-                Player.removePlayer(selectedPlayer);
-                selectedPlayer = null;
-                if(getActivity() != null){
-                    getActivity().onBackPressed();
-                }
-            });
-            builder.setNegativeButton("No", (dialog, id12) -> dialog.dismiss());
-            AlertDialog alert = builder.create();
-            alert.show();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
-    }
-
-    @Override
-    public void onAttach(@NonNull Context context) {
-        super.onAttach(context);
-        if(context instanceof ActionBarTitleSetter){
-            ((ActionBarTitleSetter) context).setActionBarTitle(this.getString(R.string.player_stats_fragment_label, selectedPlayer.getName()));
-        }
+    public void onDestroyView() {
+        super.onDestroyView();
+        this.binding = null;
     }
 }

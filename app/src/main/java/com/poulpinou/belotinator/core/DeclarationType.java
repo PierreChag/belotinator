@@ -6,24 +6,26 @@ import com.poulpinou.belotinator.R;
 
 public enum DeclarationType {
 
-    BELOTE("belote", 20, R.drawable.declaration_belote),
-    TIERCE("tierce", 20, R.drawable.declaration_string_3),
-    QUARTE("quarte", 50, R.drawable.declaration_string_4),
-    QUINTE("quinte", 100, R.drawable.declaration_string_5),
-    SQUARE_SEVEN("square_seven", 0, R.drawable.declaration_square_7),
-    SQUARE_EIGHT("square_eight", 0, R.drawable.declaration_square_8),
-    SQUARE_NINE("square_nine", 150, R.drawable.declaration_square_9),
-    SQUARE_TEN("square_ten", 100, R.drawable.declaration_square_10),
-    SQUARE_JACK("square_jack", 200, R.drawable.declaration_square_v),
-    SQUARE_QUEEN("square_queen", 100, R.drawable.declaration_square_d),
-    SQUARE_KING("square_king", 100, R.drawable.declaration_square_r),
-    SQUARE_ACE("square_ace", 100, R.drawable.declaration_square_as);
+    BELOTE("belote", 20, R.drawable.declaration_belote, R.string.decl_belote),
+    TIERCE("tierce", 20, R.drawable.declaration_string_3, R.string.decl_tierce),
+    QUARTE("quarte", 50, R.drawable.declaration_string_4, R.string.decl_quarte),
+    QUINTE("quinte", 100, R.drawable.declaration_string_5, R.string.decl_quinte),
+    SQUARE_SEVEN("square_seven", 0, R.drawable.declaration_square_7, R.string.decl_square_seven),
+    SQUARE_EIGHT("square_eight", 0, R.drawable.declaration_square_8, R.string.decl_square_eight),
+    SQUARE_NINE("square_nine", 150, R.drawable.declaration_square_9, R.string.decl_square_nine),
+    SQUARE_TEN("square_ten", 100, R.drawable.declaration_square_10, R.string.decl_square_ten),
+    SQUARE_JACK("square_jack", 200, R.drawable.declaration_square_v, R.string.decl_square_jack),
+    SQUARE_QUEEN("square_queen", 100, R.drawable.declaration_square_d, R.string.decl_square_queen),
+    SQUARE_KING("square_king", 100, R.drawable.declaration_square_r, R.string.decl_square_king),
+    SQUARE_ACE("square_ace", 100, R.drawable.declaration_square_as, R.string.decl_square_ace);
 
     private final String name;
     private final int value;
     private final int idIcon;
+    private final int labelRes;
 
-    DeclarationType(String name, int value, int idIcon){
+    DeclarationType(String name, int value, int idIcon, int labelRes){
+        this.labelRes = labelRes;
         this.name = name;
         this.value = value;
         this.idIcon = idIcon;
@@ -56,6 +58,13 @@ public enum DeclarationType {
      */
     public int getIdIcon(){
         return this.idIcon;
+    }
+
+    /**
+     * @return the string resource of the localized name of this declaration.
+     */
+    public int getLabelRes(){
+        return this.labelRes;
     }
 
     public static DeclarationType getDeclarationType(String name){

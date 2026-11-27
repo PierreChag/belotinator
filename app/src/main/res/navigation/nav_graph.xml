@@ -33,6 +33,7 @@
             app:popEnterAnim="@anim/fade_in"
             app:popExitAnim="@anim/bottom_down" />
     </fragment>
+
     <fragment
         android:id="@+id/PlayersFragment"
         android:name="com.poulpinou.belotinator.fragments.PlayersFragment"
@@ -47,23 +48,51 @@
             app:popEnterAnim="@anim/fade_in"
             app:popExitAnim="@anim/slide_out" />
     </fragment>
+
     <fragment
         android:id="@+id/PlayerStatsFragment"
         android:name="com.poulpinou.belotinator.fragments.PlayerStatsFragment"
         android:label="@string/player_stats_fragment_label"
-        tools:layout="@layout/fragment_player_stats" />
+        tools:layout="@layout/fragment_player_stats">
+
+        <argument
+            android:name="playerUuid"
+            app:argType="string" />
+    </fragment>
+
     <fragment
         android:id="@+id/HistoricFragment"
         android:name="com.poulpinou.belotinator.fragments.HistoricFragment"
         android:label="@string/historic_fragment_label"
-        tools:layout="@layout/fragment_historic" >
+        tools:layout="@layout/fragment_historic">
+
         <action
             android:id="@+id/action_HistoricFragment_to_BeloteFragment"
-            app:destination="@id/BeloteFragment" />
+            app:destination="@id/BeloteFragment"
+            app:enterAnim="@anim/slide_in"
+            app:exitAnim="@anim/fade_out"
+            app:popEnterAnim="@anim/fade_in"
+            app:popExitAnim="@anim/slide_out" />
     </fragment>
+
     <fragment
         android:id="@+id/BeloteFragment"
         android:name="com.poulpinou.belotinator.fragments.BeloteFragment"
         android:label="@string/belote_fragment_label"
-        tools:layout="@layout/fragment_belote" />
+        tools:layout="@layout/fragment_belote">
+
+        <argument
+            android:name="beloteId"
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
+
+        <action
+            android:id="@+id/action_BeloteFragment_to_PlayersFragment"
+            app:destination="@id/PlayersFragment"
+            app:enterAnim="@anim/slide_in"
+            app:exitAnim="@anim/fade_out"
+            app:popEnterAnim="@anim/fade_in"
+            app:popExitAnim="@anim/slide_out" />
+    </fragment>
 </navigation>
