@@ -8,7 +8,7 @@
     <fragment
         android:id="@+id/MainFragment"
         android:name="com.poulpinou.belotinator.fragments.MainFragment"
-        android:label="@string/main_fragment_label"
+        android:label=" "
         tools:layout="@layout/fragment_main">
 
         <action

@@ -32,7 +32,8 @@
         <item quantity="other">%d parties</item>
     </plurals>
     <string name="ongoing_games">Parties en cours</string>
-    <string name="no_ongoing_games">Aucune partie en cours.\nLancez-en une avec le bouton ci-dessous.</string>
+    <string name="no_ongoing_games">Aucune partie en cours.
+Lancez-en une avec « Nouvelle partie ».</string>
     <string name="new_game">Nouvelle partie</string>
 
     <!-- Cartes de partie -->
@@ -201,4 +202,6 @@
     <!-- v4 -->
     <string name="help">Aide</string>
     <string name="help_message">• Touchez une manche pour voir son détail (preneur, annonces, points) ou la supprimer.\n\n• Le côté coloré d\'une manche est celui de l\'équipe du preneur. Son prénom est barré s\'il est dedans.\n\n• Une manche sur fond jaune est en litige : ses points iront au gagnant de la manche suivante.\n\n• La barre sous chaque score montre l\'avancée vers les 3000 points.</string>
+    <!-- v5 -->
+    <string name="home_tagline">Belote bridgée · 3000 points</string>
 </resources>

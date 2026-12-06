@@ -32,7 +32,8 @@
         <item quantity="other">%d games</item>
     </plurals>
     <string name="ongoing_games">Ongoing games</string>
-    <string name="no_ongoing_games">No game in progress.\nStart one with the button below.</string>
+    <string name="no_ongoing_games">No game in progress.
+Start one with the “New game” button.</string>
     <string name="new_game">New game</string>
 
     <!-- Game cards -->
@@ -197,4 +198,6 @@
     <!-- v4 -->
     <string name="help">Help</string>
     <string name="help_message">• Tap a round to see its details (taker, declarations, points) or to delete it.\n\n• The coloured side of a round is the side of the taker\'s team. Their name is struck through if they failed.\n\n• A round on a yellow background is a tie: its points will go to the winner of the next round.\n\n• The bar under each score shows the progress towards 3000 points.</string>
+    <!-- v5 -->
+    <string name="home_tagline">Belote Bridgée · 3000 points</string>
 </resources>

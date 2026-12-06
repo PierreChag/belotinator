@@ -1,11 +1,16 @@
 package com.poulpinou.belotinator.fragments;
 
+import android.content.Context;
 import android.os.Bundle;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
@@ -32,15 +37,27 @@ public class MainFragment extends Fragment {
                 NavHostFragment.findNavController(this).navigate(R.id.action_MainFragment_to_PlayersFragment));
         this.binding.cardHistory.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.action_MainFragment_to_HistoricFragment));
-        this.binding.fabAddGame.setOnClickListener(v ->
-                NavHostFragment.findNavController(this).navigate(R.id.action_MainFragment_to_BeloteFragment, BeloteFragment.args(null)));
+        View.OnClickListener newGame = v ->
+                NavHostFragment.findNavController(this).navigate(R.id.action_MainFragment_to_BeloteFragment, BeloteFragment.args(null));
+        this.binding.buttonNewGame.setOnClickListener(newGame);
+        this.binding.fabAddGame.setOnClickListener(newGame);
+        // The floating button only appears once the big button of the header is scrolled away.
         this.binding.scroll.setOnScrollChangeListener((NestedScrollView.OnScrollChangeListener) (v, x, y, oldX, oldY) -> {
-            if (y > oldY + 10) {
-                this.binding.fabAddGame.shrink();
-            } else if (y < oldY - 10) {
-                this.binding.fabAddGame.extend();
+            if (this.binding == null) return;
+            if (y > this.binding.hero.getBottom() - this.binding.buttonNewGame.getHeight()) {
+                this.binding.fabAddGame.show();
+            } else {
+                this.binding.fabAddGame.hide();
+            }
+            // The name of the app goes back in the top bar once the header is scrolled away.
+            androidx.appcompat.app.ActionBar actionBar = ((androidx.appcompat.app.AppCompatActivity) this.requireActivity()).getSupportActionBar();
+            if (actionBar != null) {
+                actionBar.setTitle(y > this.binding.hero.getHeight() / 2 ? this.getString(R.string.app_name) : " ");
             }
         });
+        CharSequence suits = suits(this.requireContext());
+        this.binding.textSuits.setText(suits);
+        this.binding.textEmptySuits.setText(suits);
     }
 
     @Override
@@ -65,7 +82,28 @@ public class MainFragment extends Fragment {
                         NavHostFragment.findNavController(this).navigate(R.id.action_MainFragment_to_BeloteFragment, BeloteFragment.args(belote.getId()))));
             }
         }
-        this.binding.textNoOngoing.setVisibility(ongoing == 0 ? View.VISIBLE : View.GONE);
+        this.binding.layoutNoOngoing.setVisibility(ongoing == 0 ? View.VISIBLE : View.GONE);
+        this.binding.textOngoingCount.setVisibility(ongoing == 0 ? View.GONE : View.VISIBLE);
+        this.binding.textOngoingCount.setText(String.valueOf(ongoing));
+    }
+
+    /**
+     * @return "♠ ♥ ♦ ♣" with the hearts and diamonds in red.
+     */
+    private static CharSequence suits(@NonNull Context context) {
+        String[] symbols = {"♠\uFE0E", "♥\uFE0E", "♦\uFE0E", "♣\uFE0E"};
+        SpannableStringBuilder builder = new SpannableStringBuilder();
+        for (int i = 0; i < symbols.length; i++) {
+            if (i > 0) builder.append(' ');
+            int start = builder.length();
+            builder.append(symbols[i]);
+            boolean red = i == 1 || i == 2;
+            int color = red
+                    ? ContextCompat.getColor(context, R.color.suit_red)
+                    : ContextCompat.getColor(context, R.color.on_app_bar_variant);
+            builder.setSpan(new ForegroundColorSpan(color), start, builder.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        return builder;
     }
 
     @Override

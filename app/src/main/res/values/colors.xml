@@ -38,6 +38,7 @@
     <!-- Top bar: dark grey with white text, as in the first version. -->
     <color name="app_bar">#FF3F3F3F</color>
     <color name="on_app_bar">#FFFFFFFF</color>
+    <color name="on_app_bar_variant">#FFC4C4C4</color>
 
     <!-- Background of the card icons (trumps): always light, like a playing card. -->
     <color name="card_tile">#FFFFFFFF</color>
