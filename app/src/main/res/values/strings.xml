@@ -1,49 +1,203 @@
 <resources>
-    <string name="app_name">Belotinator</string>
-    <string name="action_settings">Settings</string>
-    <string name="main_fragment_label">Belotinator</string>
-    <string name="player">Player</string>
+    <string name="app_name" translatable="false">Belotinator</string>
+
+    <!-- Screens -->
+    <string name="main_fragment_label" translatable="false">Belotinator</string>
     <string name="players_fragment_label">Players</string>
-    <string name="player_stats_fragment_label">%1$s\'s statistics</string>
-    <string name="next">Next</string>
-    <string name="previous">Previous</string>
-    <string name="fab_legend">Button to add new game or player.</string>
-    <string name="action_delete">Delete</string>
-    <string name="warning">Warning !</string>
-    <string name="confirm_player_delete">Do you want to delete the player %1$s ?</string>
-    <string name="confirm_belote_delete">Do you want to delete this belote game ?</string>
-    <string name="yes">Yes</string>
-    <string name="create_new_player">What\'s the name of the new player ?</string>
-    <string name="confirm">Confirm</string>
+    <string name="player_stats_fragment_label">Statistics</string>
+    <string name="historic_fragment_label">History</string>
+    <string name="belote_fragment_label">Game</string>
+    <string name="new_game_label">New game</string>
+
+    <!-- Common -->
     <string name="cancel">Cancel</string>
-    <string name="historic_button">Historic</string>
-    <string name="background_legend">Background image showing the 2 teams.</string>
-    <string name="historic_fragment_label">Games histories</string>
-    <string name="belote_fragment_label">Belote</string>
-    <string name="empty">\?</string>
+    <string name="delete">Delete</string>
+    <string name="add">Add</string>
+    <string name="undo">Undo</string>
     <string name="team_a">Team A</string>
     <string name="team_b">Team B</string>
     <string name="team_label">%1$s &amp; %2$s</string>
-    <string name="new_round">New round</string>
-    <string name="club_trump">Club trump</string>
-    <string name="diamond_trump">Diamond trump</string>
-    <string name="heart_trump">Heart trump</string>
-    <string name="spade_trump">Spade trump</string>
-    <string name="without_trump">Without trump</string>
-    <string name="all_trumps">All trumps</string>
-    <string name="leader">Leader:</string>
-    <string name="first_player">First player:</string>
-    <string name="declarations">Declarations</string>
-    <string name="add_a_declaration">Add a new declaration</string>
-    <string name="select_first">"Select a player and a declaration \!"</string>
-    <string name="remove_declaration">Select the declaration to delete</string>
-    <string name="declaration_legend">Declaration icon</string>
-    <string name="missing_value_round">Please fill up all the information first \\!</string>
-    <string name="point_tips">%1$s must obtain at least %2$s points.</string>
-    <string name="winner">Winners:</string>
-    
-    <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
-    <string name="close">Close</string>
+    <string name="percent">%1$d%%</string>
+    <string name="deleted_player">Deleted player</string>
+
+    <!-- Home -->
+    <string name="home_players">Players</string>
+    <string name="home_history">History</string>
+    <plurals name="players_count">
+        <item quantity="one">%d player</item>
+        <item quantity="other">%d players</item>
+    </plurals>
+    <plurals name="games_count">
+        <item quantity="one">%d game</item>
+        <item quantity="other">%d games</item>
+    </plurals>
     <string name="ongoing_games">Ongoing games</string>
+    <string name="no_ongoing_games">No game in progress.
+Start one with the “New game” button.</string>
+    <string name="new_game">New game</string>
+
+    <!-- Game cards -->
+    <string name="status_in_progress">In progress</string>
+    <string name="status_finished">Finished</string>
+    <plurals name="rounds_count">
+        <item quantity="one">%d round</item>
+        <item quantity="other">%d rounds</item>
+    </plurals>
+    <string name="no_games">No game played yet.</string>
+
+    <!-- Players -->
+    <string name="no_players">No player yet.\nAdd the people you play with!</string>
+    <string name="add_player">Add a player</string>
+    <string name="create_new_player">New player</string>
+    <string name="player_name">Name</string>
+    <string name="error_name_empty">Please enter a name</string>
+    <string name="error_name_taken">This name is already used</string>
+    <plurals name="games_won">
+        <item quantity="one">%d won</item>
+        <item quantity="other">%d won</item>
+    </plurals>
+    <string name="delete_player">Delete player</string>
+    <string name="confirm_player_delete_title">Delete %1$s?</string>
+    <string name="confirm_player_delete">Their name will remain visible in the games already played.</string>
+
+    <!-- Player statistics -->
+    <string name="stats_wins">Games won</string>
+    <string name="stats_rounds_taken">Rounds taken</string>
+    <string name="stats_leader_success">Success as taker</string>
+    <string name="stats_defense_success">Success in defence</string>
+    <string name="stats_declarations">Declaration points</string>
+    <string name="stats_square_jacks">Four jacks</string>
+    <string name="stats_by_trump">As taker, by trump</string>
+    <plurals name="stats_rounds_taken">
+        <item quantity="one">%d taken</item>
+        <item quantity="other">%d taken</item>
+    </plurals>
+    <plurals name="stats_rounds_won">
+        <item quantity="one">%d won</item>
+        <item quantity="other">%d won</item>
+    </plurals>
+    <string name="stats_best_teammate">Best teammate</string>
+    <string name="stats_best_teammate_value">%1$s · %2$d%% of games won together</string>
+    <string name="stats_empty">Statistics are computed from finished games. Finish a game with this player to see them here.</string>
+
+    <!-- Game setup -->
+    <string name="setup_title">Who\'s playing?</string>
+    <string name="play_direction">Playing order</string>
+    <string name="start_game">Start the game</string>
+    <string name="error_select_player">Choose a player</string>
+    <string name="not_enough_players">You need at least 4 players to start a game.</string>
+    <string name="manage_players">Manage players</string>
+
+    <!-- Game -->
+    <string name="goal">Goal: %1$d points</string>
+    <string name="rounds_title">Rounds</string>
+    <string name="no_round">No round played yet.</string>
+    <string name="round_number">Round %1$d</string>
+    <string name="round_capot">Capot</string>
+    <plurals name="round_declarations">
+        <item quantity="one">%d declaration</item>
+        <item quantity="other">%d declarations</item>
+    </plurals>
+    <string name="confirm_round_delete_title">Delete round %1$d?</string>
+    <string name="confirm_round_delete_message">The scores of the game will be recomputed.</string>
+    <string name="confirm_round_delete_message_finished">The scores of the game will be recomputed, and the game will be reopened if no team reaches the goal anymore.</string>
+    <string name="round_deleted">Round %1$d deleted</string>
+    <string name="delete_game">Delete the game</string>
+    <string name="confirm_belote_delete_title">Delete this game?</string>
+    <string name="confirm_belote_delete">This cannot be undone.</string>
+    <string name="winner_title">Victory!</string>
+    <string name="winner_score">%1$d to %2$d</string>
+    <string name="back_home">Back to home</string>
+
+    <!-- New round -->
+    <string name="leader">Taker</string>
+    <string name="trump">Trump</string>
+    <string name="first_player">First player</string>
+    <string name="declarations">Declarations</string>
+    <string name="points_label">Points made (without declarations)</string>
+    <string name="round_score">Round score</string>
+    <string name="tip_choose_leader">Choose the taker.</string>
+    <string name="tip_choose_trump">Choose the trump.</string>
+    <string name="tip_choose_first">Choose the first player.</string>
+    <string name="tip_enter_points">Enter the points of one of the teams.</string>
+    <string name="point_tips">%1$s must make at least %2$d points.</string>
+    <string name="tip_dispute">Tie: %1$d points will go to the winner of the next round.</string>
+    <string name="tip_points_on_hold">%1$d points from a tie will go to the winner of this round.</string>
+    <string name="save_round">Save the round</string>
+
+    <!-- Declarations -->
+    <string name="add_a_declaration">New declaration</string>
+    <string name="declaration_player">Player</string>
+    <string name="declaration_type">Declaration</string>
+    <string name="dot_separated">%1$s · %2$s</string>
+    <string name="declaration_with_points">%1$s (%2$d)</string>
+    <string name="remove_declaration">Remove the declaration</string>
+    <string name="decl_belote">Belote</string>
+    <string name="decl_tierce">Run of 3</string>
+    <string name="decl_square_seven">Four 7s</string>
+    <string name="decl_square_eight">Four 8s</string>
+    <string name="decl_square_nine">Four 9s</string>
+    <string name="decl_square_ten">Four 10s</string>
+    <string name="decl_square_jack">Four jacks</string>
+    <string name="decl_square_queen">Four queens</string>
+    <string name="decl_square_king">Four kings</string>
+    <string name="decl_square_ace">Four aces</string>
+
+    <!-- Trumps -->
+    <string name="club_trump">Clubs</string>
+    <string name="diamond_trump">Diamonds</string>
+    <string name="heart_trump">Hearts</string>
+    <string name="spade_trump">Spades</string>
+    <string name="without_trump">No trump</string>
+    <string name="all_trumps">All trumps</string>
+
+    <!-- v2 -->
+    <string name="vs" translatable="false">VS</string>
+    <string name="setup_subtitle">Tap a seat to place a player. Partners sit face to face, the game goes clockwise.</string>
+    <string name="seat_label">Player %1$d · %2$s</string>
+    <string name="choose_player">Choose…</string>
+    <string name="seat_dialog_title">Player %1$d · %2$s</string>
+    <string name="player_on_seat">%1$s (player %2$d)</string>
+    <string name="decl_quarte">Fifty</string>
+    <string name="decl_quinte">Hundred</string>
+    <string name="declaration_sequences">Belote and runs</string>
+    <string name="declaration_squares">Four of a kind</string>
+    <string name="declaration_points">+%1$d</string>
+    <string name="leader_took">%1$s took</string>
+    <string name="leader_failed">%1$s failed</string>
+    <string name="round_dispute">Tie · points on hold</string>
+    <string name="round_dispute_resolved">Tie</string>
+    <string name="round_details_title">Round %1$d · %2$s</string>
+    <string name="detail_leader">Taker: %1$s</string>
+    <string name="detail_failed">failed</string>
+    <string name="detail_first">First player: %1$s</string>
+    <string name="detail_declarations">Declarations: %1$s</string>
+    <string name="detail_no_declaration">none</string>
+    <string name="detail_raw_points">Points made: %1$d (%2$s) / %3$d (%4$s)</string>
+    <string name="detail_final_points">Score: %1$d / %2$d</string>
+    <string name="delete_round">Delete</string>
+    <string name="close">Close</string>
+    <string name="stats_fun_title">Fun facts</string>
+    <string name="stat_best_streak">Longest winning streak</string>
+    <string name="stat_nemesis">Nemesis</string>
+    <string name="stat_nemesis_value">%1$s · %2$d%% of games won against</string>
+    <string name="stat_favorite_trump">Favourite trump</string>
+    <string name="stat_favorite_trump_value">%1$s · taken %2$d times</string>
+    <string name="stat_capots">Capots made by the team</string>
+    <string name="stat_belotes">Belotes declared</string>
+    <string name="stat_biggest_round">Biggest round of the team</string>
+    <string name="stat_failed">Rounds failed as taker</string>
+    <string name="stat_take_rate">Take rate</string>
+    <string name="stat_average_taken">Average points when taking</string>
+    <!-- v3 -->
+    <string name="raw_points_made">%1$d made</string>
+    <string name="result_took">Made it</string>
+    <string name="result_failed">Failed</string>
+    <string name="result_dispute">Tie</string>
+    <string name="leader_dispute">%1$s · tie</string>
+    <!-- v4 -->
+    <string name="help">Help</string>
+    <string name="help_message">• Tap a round to see its details (taker, declarations, points) or to delete it.\n\n• The coloured side of a round is the side of the taker\'s team. Their name is struck through if they failed.\n\n• A round on a yellow background is a tie: its points will go to the winner of the next round.\n\n• The bar under each score shows the progress towards 3000 points.</string>
+    <!-- v5 -->
+    <string name="home_tagline">Belote Bridgée · 3000 points</string>
 </resources>

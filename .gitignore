@@ -2,7 +2,7 @@
 *.jks
 *.dm
 *.apk
-*.gradle
+.gradle/
 /local.properties
 /.idea/caches
 /.idea/libraries
@@ -16,3 +16,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Release signing passwords
+keystore.properties

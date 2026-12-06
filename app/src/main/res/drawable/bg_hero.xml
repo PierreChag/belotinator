@@ -1,0 +1,7 @@
+<!-- Header of the home screen: continues the dark grey top bar, with rounded bottom corners. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/app_bar" />
+    <corners
+        android:bottomLeftRadius="36dp"
+        android:bottomRightRadius="36dp" />
+</shape>

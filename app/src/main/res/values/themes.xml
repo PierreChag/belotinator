@@ -1,25 +1,142 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Theme.Belotinator" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
-        <!-- Primary brand color. -->
-        <item name="colorPrimary">@color/dark_grey</item>
-        <item name="colorPrimaryVariant">@color/grey</item>
-        <item name="colorOnPrimary">@color/white</item>
-        <!-- Secondary brand color. -->
-        <item name="colorSecondary">@color/red</item>
-        <item name="colorSecondaryVariant">@color/teal_700</item>
-        <item name="colorOnSecondary">@color/black</item>
-        <!-- Status bar color. -->
-        <item name="android:statusBarColor" tools:targetApi="l">?attr/colorPrimaryVariant</item>
-        <!-- Customize your theme here. -->
+
+    <style name="Theme.Belotinator" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/md_primary</item>
+        <item name="colorOnPrimary">@color/md_on_primary</item>
+        <item name="colorPrimaryContainer">@color/md_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/md_on_primary_container</item>
+        <item name="colorSecondary">@color/md_secondary</item>
+        <item name="colorOnSecondary">@color/md_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/md_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/md_on_secondary_container</item>
+        <item name="colorTertiary">@color/md_tertiary</item>
+        <item name="colorOnTertiary">@color/md_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/md_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/md_on_tertiary_container</item>
+        <item name="colorError">@color/md_error</item>
+        <item name="colorOnError">@color/md_on_error</item>
+        <item name="colorErrorContainer">@color/md_error_container</item>
+        <item name="colorOnErrorContainer">@color/md_on_error_container</item>
+        <item name="android:colorBackground">@color/md_background</item>
+        <item name="colorOnBackground">@color/md_on_background</item>
+        <item name="colorSurface">@color/md_surface</item>
+        <item name="colorOnSurface">@color/md_on_surface</item>
+        <item name="colorSurfaceVariant">@color/md_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/md_on_surface_variant</item>
+        <item name="colorOutline">@color/md_outline</item>
+        <item name="colorOutlineVariant">@color/md_outline_variant</item>
+        <item name="colorSurfaceContainerLowest">@color/md_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/md_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/md_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/md_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/md_surface_container_highest</item>
+        <item name="colorSurfaceInverse">@color/md_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/md_inverse_on_surface</item>
+        <item name="colorPrimaryInverse">@color/md_inverse_primary</item>
+
+        <item name="materialCardViewStyle">@style/Widget.Belotinator.Card</item>
+
+        <!-- Slightly bigger small texts than the default Material 3 scale. -->
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.Belotinator.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.Belotinator.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.Belotinator.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.Belotinator.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.Belotinator.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.Belotinator.LabelSmall</item>
+        <item name="extendedFloatingActionButtonStyle">@style/Widget.Belotinator.Fab</item>
     </style>
 
-    <style name="Theme.Belotinator.NoActionBar">
-        <item name="windowActionBar">false</item>
-        <item name="windowNoTitle">true</item>
+    <!-- Dark grey top bar with white text, as in the first version. -->
+    <style name="Widget.Belotinator.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="android:background">@color/app_bar</item>
+        <item name="titleTextColor">@color/on_app_bar</item>
+        <item name="android:theme">@style/ThemeOverlay.Belotinator.Toolbar</item>
     </style>
 
-    <style name="Theme.Belotinator.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
+    <style name="ThemeOverlay.Belotinator.Toolbar" parent="ThemeOverlay.Material3.Dark.ActionBar">
+        <item name="colorControlNormal">@color/on_app_bar</item>
+        <item name="colorOnSurface">@color/on_app_bar</item>
+        <item name="colorOnSurfaceVariant">@color/on_app_bar</item>
+    </style>
 
-    <style name="Theme.Belotinator.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
+    <!-- Red floating button (red was the accent colour of the first version). -->
+    <style name="Widget.Belotinator.Fab" parent="Widget.Material3.ExtendedFloatingActionButton.Icon.Primary">
+        <item name="backgroundTint">?attr/colorSecondary</item>
+        <item name="android:textColor">?attr/colorOnSecondary</item>
+        <item name="iconTint">?attr/colorOnSecondary</item>
+    </style>
+
+    <style name="Widget.Belotinator.Card" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainerLow</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Material3.Corner.Large</item>
+    </style>
+
+    <style name="Widget.Belotinator.Card.Outlined" parent="Widget.Material3.CardView.Outlined">
+        <item name="shapeAppearance">@style/ShapeAppearance.Material3.Corner.Medium</item>
+    </style>
+
+    <!-- Team name written on a pill of the team colour, as in the first version. -->
+    <style name="Widget.Belotinator.TeamLabel" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_pill</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingBottom">4dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textAppearance">?attr/textAppearanceTitleMedium</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Widget.Belotinator.Progress" parent="Widget.Material3.LinearProgressIndicator">
+        <item name="android:max">1000</item>
+        <item name="trackThickness">6dp</item>
+        <item name="trackCornerRadius">3dp</item>
+        <item name="trackStopIndicatorSize">0dp</item>
+        <item name="indicatorTrackGapSize">0dp</item>
+    </style>
+
+    <!-- Type scale: Material 3 sizes, the smallest ones raised by 2sp. -->
+    <style name="TextAppearance.Belotinator.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textSize">17sp</item>
+    </style>
+
+    <style name="TextAppearance.Belotinator.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="TextAppearance.Belotinator.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="TextAppearance.Belotinator.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="TextAppearance.Belotinator.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="TextAppearance.Belotinator.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <!-- Section title used inside forms. -->
+    <style name="TextAppearance.Belotinator.Label" parent="TextAppearance.Belotinator.LabelLarge">
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <!-- Big tabular numbers for the scores. -->
+    <style name="TextAppearance.Belotinator.Score" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="android:fontFeatureSettings" tools:ignore="NewApi">tnum</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.Belotinator.RoundPoints" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFeatureSettings" tools:ignore="NewApi">tnum</item>
+        <item name="android:textStyle">bold</item>
+    </style>
 </resources>

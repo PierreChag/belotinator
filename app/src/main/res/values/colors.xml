@@ -1,13 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="red">#FFFF0000</color>
-    <color name="teal_700">#FF610C04</color>
-    <color name="black">#FF000000</color>
-    <color name="invertible">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
-    <color name="light_grey">#FFDCDCDC</color>
-    <color name="grey">#FF6F6F6F</color>
-    <color name="dark_grey">#FF3F3F3F</color>
-    <color name="team_A">#FF70D0DE</color>
-    <color name="team_B">#FFFF9B6D</color>
+    <!-- Colour scheme (light): the black / grey look of the first version of the app,
+         red is only used for the red suits. -->
+    <color name="md_primary">#FF3F3F3F</color>
+    <color name="md_on_primary">#FFFFFFFF</color>
+    <color name="md_primary_container">#FFDCDCDC</color>
+    <color name="md_on_primary_container">#FF1F1F1F</color>
+    <color name="md_secondary">#FF3F3F3F</color>
+    <color name="md_on_secondary">#FFFFFFFF</color>
+    <color name="md_secondary_container">#FFDCDCDC</color>
+    <color name="md_on_secondary_container">#FF1F1F1F</color>
+    <color name="md_tertiary">#FF6F6F6F</color>
+    <color name="md_on_tertiary">#FFFFFFFF</color>
+    <color name="md_tertiary_container">#FFDCDCDC</color>
+    <color name="md_on_tertiary_container">#FF1F1F1F</color>
+    <color name="md_error">#FFBA1A1A</color>
+    <color name="md_on_error">#FFFFFFFF</color>
+    <color name="md_error_container">#FFFFDAD6</color>
+    <color name="md_on_error_container">#FF410002</color>
+    <color name="md_background">#FFF4F4F4</color>
+    <color name="md_on_background">#FF1F1F1F</color>
+    <color name="md_surface">#FFF4F4F4</color>
+    <color name="md_on_surface">#FF1F1F1F</color>
+    <color name="md_surface_variant">#FFDCDCDC</color>
+    <color name="md_on_surface_variant">#FF555555</color>
+    <color name="md_outline">#FF6F6F6F</color>
+    <color name="md_outline_variant">#FFC4C4C4</color>
+    <color name="md_surface_container_lowest">#FFFFFFFF</color>
+    <color name="md_surface_container_low">#FFFFFFFF</color>
+    <color name="md_surface_container">#FFEAEAEA</color>
+    <color name="md_surface_container_high">#FFE2E2E2</color>
+    <color name="md_surface_container_highest">#FFDCDCDC</color>
+    <color name="md_inverse_surface">#FF3F3F3F</color>
+    <color name="md_inverse_on_surface">#FFF4F4F4</color>
+    <color name="md_inverse_primary">#FFDCDCDC</color>
+
+    <!-- Top bar: dark grey with white text, as in the first version. -->
+    <color name="app_bar">#FF3F3F3F</color>
+    <color name="on_app_bar">#FFFFFFFF</color>
+    <color name="on_app_bar_variant">#FFC4C4C4</color>
+
+    <!-- Background of the card icons (trumps): always light, like a playing card. -->
+    <color name="card_tile">#FFFFFFFF</color>
+
+    <!-- Card table drawn (as a decoration) in the middle of the "new game" screen. -->
+    <color name="table">#FFE6E6E6</color>
+    <color name="on_table">#FF7A7A7A</color>
+
+    <!-- Background of a round in dispute ("litige"), until it is resolved. -->
+    <color name="dispute">#FFFFF3C4</color>
+
+    <!-- Red suits (hearts and diamonds). -->
+    <color name="suit_red">#FFD32F2F</color>
+
+    <!-- Team colours of the first version: team A cyan, team B orange.
+         team_x: fill (with black text on it), team_x_text: colour of texts on the background. -->
+    <color name="team_a">#FF70D0DE</color>
+    <color name="on_team_a">#FF000000</color>
+    <color name="team_a_container">#FFD6F2F6</color>
+    <color name="on_team_a_container">#FF00363D</color>
+    <color name="team_a_text">#FF00798A</color>
+    <color name="team_b">#FFFF9B6D</color>
+    <color name="on_team_b">#FF000000</color>
+    <color name="team_b_container">#FFFFE3D6</color>
+    <color name="on_team_b_container">#FF4A1A00</color>
+    <color name="team_b_text">#FFC04B10</color>
 </resources>

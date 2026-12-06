@@ -1,10 +1,8 @@
 package com.poulpinou.belotinator.core;
 
-import android.content.Context;
-
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
-import com.poulpinou.belotinator.R;
 import com.poulpinou.belotinator.core.Utils.Result;
 
 import org.json.JSONArray;
@@ -12,19 +10,25 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.text.DateFormat;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
-import java.util.Locale;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 public class Belote {
+
+    private static final String[] PLAYER_KEYS = {"playerAEquipA", "playerAEquipB", "playerBEquipA", "playerBEquipB"};
 
     public static final ArrayList<Belote> BELOTES_LIST = new ArrayList<>();
     static {
         loadBelotesList();
     }
+
     private final long dateInMillis;
+    private final String fileName;
     private final Player playerATeamA, playerBTeamA, playerATeamB, playerBTeamB;
     private final int victoryPoints;
     private Result beloteResult = Result.IN_PROGRESS;
@@ -32,7 +36,7 @@ public class Belote {
     private final ArrayList<Round> roundsList = new ArrayList<>();
 
     /**
-     * Creates a Belote instance.
+     * Creates a new Belote instance and adds it to the list of games.
      * @param dateInMillis When the belote game happened in milliseconds
      * @param playerATeamA Player A in team A (id: 1)
      * @param playerATeamB Player A in team B (id: 2)
@@ -40,8 +44,13 @@ public class Belote {
      * @param playerBTeamB Player B in team B (id: 4)
      * @param victoryPoints Points required to win the game
      */
-    public Belote(long dateInMillis, Player playerATeamA, Player playerATeamB, Player playerBTeamA, Player playerBTeamB, int victoryPoints){
+    public Belote(long dateInMillis, Player playerATeamA, Player playerATeamB, Player playerBTeamA, Player playerBTeamB, int victoryPoints) {
+        this(null, dateInMillis, playerATeamA, playerATeamB, playerBTeamA, playerBTeamB, victoryPoints);
+    }
+
+    private Belote(@Nullable String fileName, long dateInMillis, Player playerATeamA, Player playerATeamB, Player playerBTeamA, Player playerBTeamB, int victoryPoints) {
         this.dateInMillis = dateInMillis;
+        this.fileName = fileName != null ? fileName : generateFileName(dateInMillis);
         this.playerATeamA = playerATeamA;
         this.playerATeamB = playerATeamB;
         this.playerBTeamA = playerBTeamA;
@@ -51,21 +60,60 @@ public class Belote {
     }
 
     /**
+     * Two games created during the same minute used to share the same file (and overwrite each other).
+     * New games use the time in milliseconds, and a suffix if needed.
+     */
+    private static String generateFileName(long dateInMillis) {
+        String base = "belote_" + dateInMillis;
+        String candidate = base + ".json";
+        int suffix = 1;
+        while (findById(candidate) != null) {
+            candidate = base + "_" + suffix++ + ".json";
+        }
+        return candidate;
+    }
+
+    /**
+     * @return the unique identifier of this game (its file name).
+     */
+    @NonNull
+    public String getId() {
+        return this.fileName;
+    }
+
+    /**
+     * @return the Belote with this id, or null if it doesn't exist (anymore).
+     */
+    @Nullable
+    public static Belote findById(@Nullable String id) {
+        if (id == null) return null;
+        for (Belote belote : BELOTES_LIST) {
+            if (belote.fileName.equals(id)) {
+                return belote;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * @return all the games, the most recent first.
+     */
+    @NonNull
+    public static List<Belote> getBelotesSortedByDate() {
+        List<Belote> list = new ArrayList<>(BELOTES_LIST);
+        list.sort(Comparator.comparingLong((Belote belote) -> belote.dateInMillis).reversed());
+        return list;
+    }
+
+    /**
      * Adds the round in input in the Belote round list, computes the total points, and save to json.
      * @param newRound to be added.
-     * @return the number of previous rounds that need to be updated because of dispute resolution.
+     * @return the number of previous rounds that were updated because of dispute resolution.
      */
-    public int addRound(Round newRound){
-        this.roundsList.add(newRound);
-        this.teamAPoints += newRound.getFinalPoints(true);
-        this.teamBPoints += newRound.getFinalPoints(false);
-        int roundsToUpdate = this.resolvePreviousDisputes(newRound.getWinner());
-        if(this.getTeamAPoints() > this.getTeamBPoints() && this.getTeamAPoints() >= this.victoryPoints){
-            this.beloteResult = Result.TEAM_A_WON;
-            this.computeStats();
-        }
-        if(this.getTeamBPoints() > this.getTeamAPoints() && this.getTeamBPoints() >= this.victoryPoints){
-            this.beloteResult = Result.TEAM_B_WON;
+    public int addRound(Round newRound) {
+        int roundsToUpdate = this.appendRound(newRound);
+        this.beloteResult = this.computeResult();
+        if (this.isFinished()) {
             this.computeStats();
         }
         this.saveBelote();
@@ -73,86 +121,152 @@ public class Belote {
     }
 
     /**
-     *
-     * @param roundResult is the result of the Round.
-     * @return the number of previous Rounds that need to be updated because of dispute resolution.
+     * Deletes a round and computes again the whole game (scores, disputes, result).
+     * A finished game may be in progress again after this.
+     * @param index of the round in the list.
+     * @return the removed round (so that it can be restored with {@link #insertRound(int, Round)}).
      */
-    private int resolvePreviousDisputes(Result roundResult){
-        if(!roundResult.isFinished()){
+    @Nullable
+    public Round deleteRound(int index) {
+        if (index < 0 || index >= this.roundsList.size()) {
+            return null;
+        }
+        Round removed = this.roundsList.remove(index);
+        this.recomputeFromRounds();
+        this.saveBelote();
+        Player.recomputeAllStats();
+        return removed;
+    }
+
+    /**
+     * Inserts back a round (used to undo a deletion) and computes again the whole game.
+     */
+    public void insertRound(int index, @NonNull Round round) {
+        int safeIndex = Math.max(0, Math.min(index, this.roundsList.size()));
+        this.roundsList.add(safeIndex, round);
+        this.recomputeFromRounds();
+        this.saveBelote();
+        Player.recomputeAllStats();
+    }
+
+    /**
+     * Replays every round from the beginning, exactly as if they were added one by one.
+     */
+    private void recomputeFromRounds() {
+        List<Round> rounds = new ArrayList<>(this.roundsList);
+        this.roundsList.clear();
+        this.teamAPoints = 0;
+        this.teamBPoints = 0;
+        for (Round round : rounds) {
+            round.computesFinalPoints();
+            this.appendRound(round);
+        }
+        this.beloteResult = this.computeResult();
+    }
+
+    /**
+     * Adds the round to the list and updates the total points.
+     * @return the number of previous rounds that were updated because of dispute resolution.
+     */
+    private int appendRound(Round newRound) {
+        this.roundsList.add(newRound);
+        this.teamAPoints += newRound.getFinalPoints(true);
+        this.teamBPoints += newRound.getFinalPoints(false);
+        return this.resolvePreviousDisputes(newRound.getWinner());
+    }
+
+    private Result computeResult() {
+        if (this.teamAPoints > this.teamBPoints && this.teamAPoints >= this.victoryPoints) {
+            return Result.TEAM_A_WON;
+        }
+        if (this.teamBPoints > this.teamAPoints && this.teamBPoints >= this.victoryPoints) {
+            return Result.TEAM_B_WON;
+        }
+        return Result.IN_PROGRESS;
+    }
+
+    /**
+     * Gives the points of the previous rounds in dispute to the winner of the last round.
+     * @param roundResult is the result of the last Round (already in the list).
+     * @return the number of previous Rounds that were updated because of dispute resolution.
+     */
+    private int resolvePreviousDisputes(Result roundResult) {
+        if (!roundResult.isFinished()) {
             return 0;
         }
         boolean winnerIsTeamA = (roundResult == Result.TEAM_A_WON);
         int roundUpdated = 0;
         int points = 0;
-        for(int i = this.getRoundsList().size() - 1; i >= 0; i--){
-            Round round = this.getRoundsList().get(i);
-            if(round.isInDispute()){
+        // The last round is the one that was just added: we start from the one before.
+        for (int i = this.roundsList.size() - 2; i >= 0; i--) {
+            Round round = this.roundsList.get(i);
+            if (round.isInDispute()) {
                 points += round.resolveDispute(winnerIsTeamA);
                 roundUpdated++;
-            }else{
+            } else {
                 break;
             }
         }
-        if(winnerIsTeamA){
+        if (winnerIsTeamA) {
             this.teamAPoints += points;
-        }else {
+        } else {
             this.teamBPoints += points;
         }
         return roundUpdated;
     }
 
     /**
-     * @return the list of Rounds of this belote.
+     * @return the points currently in dispute, waiting for the winner of the next round.
      */
-    public ArrayList<Round> getRoundsList() {
-        return this.roundsList;
+    public int getPointsInDispute() {
+        int points = 0;
+        for (int i = this.roundsList.size() - 1; i >= 0; i--) {
+            Round round = this.roundsList.get(i);
+            if (!round.isInDispute()) break;
+            points += Math.max(round.getFinalPoints(true), round.getFinalPoints(false));
+        }
+        return points;
     }
 
     /**
-     * @return the current total points of Team A
+     * @return an unmodifiable view of the Rounds of this belote.
      */
-    public int getTeamAPoints(){
+    public List<Round> getRoundsList() {
+        return Collections.unmodifiableList(this.roundsList);
+    }
+
+    public int getTeamAPoints() {
         return this.teamAPoints;
     }
 
-    /**
-     * @return the current total points of Team B
-     */
-    public int getTeamBPoints(){
+    public int getTeamBPoints() {
         return this.teamBPoints;
+    }
+
+    public int getTeamPoints(boolean teamA) {
+        return teamA ? this.teamAPoints : this.teamBPoints;
+    }
+
+    public int getVictoryPoints() {
+        return this.victoryPoints;
+    }
+
+    public long getDateInMillis() {
+        return this.dateInMillis;
     }
 
     /**
      * @return True if the Belote game is finished, false otherwise.
      */
-    public boolean isFinished(){
+    public boolean isFinished() {
         return this.beloteResult.isFinished();
     }
 
     /**
      * @return the current Result of this Belote.
      */
-    public Utils.Result getBeloteResult(){
+    public Result getBeloteResult() {
         return this.beloteResult;
-    }
-
-    /**
-     * @param context used to get "no player selected" string.
-     * @return An ArrayList starting with the "no player selected" string, then the list of 4 player names in the following order:
-     * - 0: ?
-     * - 1: playerA TeamA
-     * - 2: playerA TeamB
-     * - 3: playerB TeamA
-     * - 4: playerB TeamB
-     */
-    public ArrayList<String> getStringPlayerList(@NonNull Context context){
-        ArrayList<String> list = new ArrayList<>();
-        list.add(context.getString(R.string.empty));
-        list.add(this.playerATeamA.getName());
-        list.add(this.playerATeamB.getName());
-        list.add(this.playerBTeamA.getName());
-        list.add(this.playerBTeamB.getName());
-        return list;
     }
 
     /**
@@ -163,7 +277,7 @@ public class Belote {
      * <p>- 4: playerB TeamB
      * @return the instance of the corresponding player.
      */
-    public Player getPlayerFromId(int id){
+    public Player getPlayerFromId(int id) {
         return switch (id) {
             default -> this.playerATeamA;
             case 2 -> this.playerATeamB;
@@ -173,115 +287,119 @@ public class Belote {
     }
 
     /**
-     * @param playerId of the player:
-     * <p>- 1: playerA TeamA
-     * <p>- 2: playerA TeamB
-     * <p>- 3: playerB TeamA
-     * <p>- 4: playerB TeamB
+     * @return true if this player takes part in this game.
+     */
+    public boolean hasPlayer(@NonNull Player player) {
+        for (int id = 1; id <= 4; id++) {
+            if (this.getPlayerFromId(id).getUuid().equals(player.getUuid())) return true;
+        }
+        return false;
+    }
+
+    /**
+     * @param playerId of the player (see {@link #getPlayerFromId(int)}).
      * @return the player UUID of the teammate.
      */
-    public UUID getTeammatePlayerUUID(int playerId){
+    public UUID getTeammatePlayerUUID(int playerId) {
         return this.getPlayerFromId(this.getTeammatePlayerId(playerId)).getUuid();
     }
 
     /**
-     * @param playerId of the player:
-     * <p>- 1: playerA TeamA
-     * <p>- 2: playerA TeamB
-     * <p>- 3: playerB TeamA
-     * <p>- 4: playerB TeamB
+     * @param playerId of the player (see {@link #getPlayerFromId(int)}).
      * @return the player id of the teammate.
      */
-    public int getTeammatePlayerId(int playerId){
-        if(playerId == 1) return 3;
-        if(playerId == 2) return 4;
-        if(playerId == 3) return 1;
+    public int getTeammatePlayerId(int playerId) {
+        if (playerId == 1) return 3;
+        if (playerId == 2) return 4;
+        if (playerId == 3) return 1;
         return 2;
     }
 
     /**
-     * @param playerId of the current round starting player:
-     * <p>- 1: playerA TeamA
-     * <p>- 2: playerA TeamB
-     * <p>- 3: playerB TeamA
-     * <p>- 4: playerB TeamB
-     * @return the player id of the starting player for the next round.
+     * @param playerId of the current round starting player.
+     * @return the player id of the starting player for the next round (0 if unknown).
      */
-    public int getNextStartingPlayer(int playerId){
+    public int getNextStartingPlayer(int playerId) {
+        if (playerId < 1 || playerId > 4) return 0;
         return playerId == 4 ? 1 : playerId + 1;
     }
 
     /**
-     * @return The date of creation of this belote game ins String format compact
+     * @return the most probable starting player for the next round.
      */
-    public String getDateInShortString(){
-        return new SimpleDateFormat(Utils.DATE_FORMAT, Locale.getDefault()).format(new Date(this.dateInMillis));
+    public int getDefaultStartingPlayerForNextRound() {
+        if (this.roundsList.isEmpty()) return 0;
+        return this.getNextStartingPlayer(this.roundsList.get(this.roundsList.size() - 1).getStartingPlayerId());
     }
 
     /**
-     * @return The date of creation of this belote game ins String format
+     * @return The date of creation of this belote game in a localized format.
      */
-    public String getDateInLongString(){
+    public String getDateInLongString() {
         return DateFormat.getDateTimeInstance(DateFormat.LONG, DateFormat.SHORT).format(new Date(this.dateInMillis));
     }
 
     /**
      * Reads the JSON files stored in the folder. Create an instance of Belote for each entry found.
      */
-    public static void loadBelotesList(){
-        ArrayList<String> filesToString = Storage.getAllJSONStringFromDirectory(Storage.getBelotesDirectory());
-        for(String fileToString : filesToString){
-            loadBelote(fileToString);//TODO load data from previously DONE belotes.
+    public static void loadBelotesList() {
+        Map<String, String> files = Storage.readAllJsonFiles(Storage.getBelotesDirectory());
+        for (Map.Entry<String, String> file : files.entrySet()) {
+            loadBelote(file.getKey(), file.getValue());
         }
     }
 
     /**
      * Creates an instance of Belote from the data in parameter, and stores it in the BELOTES_LIST.
+     * @param fileName is the name of the file where the Belote was saved.
      * @param beloteString is the content of the file where the Belote was saved.
      */
-    private static void loadBelote(String beloteString) {
-        Belote loadedBelote;
+    private static void loadBelote(String fileName, String beloteString) {
         try {
-            // Getting data JSON Object
             JSONObject beloteJSON = new JSONObject(beloteString);
-            loadedBelote = new Belote(
+            Player[] players = new Player[4];
+            boolean missingNames = false;
+            for (int i = 0; i < 4; i++) {
+                String nameKey = PLAYER_KEYS[i] + "Name";
+                players[i] = Player.getPlayerFromUUID(UUID.fromString(beloteJSON.getString(PLAYER_KEYS[i])), beloteJSON.optString(nameKey, null));
+                // Files saved by the previous versions don't contain the names: they are added.
+                missingNames |= !beloteJSON.has(nameKey) && !players[i].hasPlaceholderName();
+            }
+            Belote loadedBelote = new Belote(
+                    fileName,
                     beloteJSON.getLong("date"),
-                    Player.getPlayerFromUUID(UUID.fromString(beloteJSON.getString("playerAEquipA"))),
-                    Player.getPlayerFromUUID(UUID.fromString(beloteJSON.getString("playerAEquipB"))),
-                    Player.getPlayerFromUUID(UUID.fromString(beloteJSON.getString("playerBEquipA"))),
-                    Player.getPlayerFromUUID(UUID.fromString(beloteJSON.getString("playerBEquipB"))),
-                    beloteJSON.getInt("victoryPoints")
-            );
+                    players[0], players[1], players[2], players[3],
+                    beloteJSON.getInt("victoryPoints"));
             loadedBelote.teamAPoints = beloteJSON.getInt("equipAPoints");
             loadedBelote.teamBPoints = beloteJSON.getInt("equipBPoints");
 
-            //TODO Compatibility code for previous versions.
-            if(beloteJSON.has("done")){
-                if(beloteJSON.getBoolean("done")){
+            boolean needsSave = missingNames;
+            // Compatibility code for the first versions.
+            if (beloteJSON.has("done")) {
+                if (beloteJSON.getBoolean("done")) {
                     loadedBelote.beloteResult = loadedBelote.teamAPoints > loadedBelote.teamBPoints ? Result.TEAM_A_WON : Result.TEAM_B_WON;
-                }else{
+                } else {
                     loadedBelote.beloteResult = loadedBelote.teamAPoints > loadedBelote.victoryPoints ? Result.EQUALITY : Result.IN_PROGRESS;
                 }
-                beloteJSON.remove("done");
-                beloteJSON.put("result", loadedBelote.beloteResult.getName());
-                // Saves the modification
-                Storage.saveJSONStringToFile(Storage.getBelotesDirectory(), loadedBelote.getFileName(), beloteJSON.toString());
+                needsSave = true;
+            } else {
+                loadedBelote.beloteResult = Result.fromId(beloteJSON.optString("result"));
             }
-            loadedBelote.beloteResult = Result.fromId(beloteJSON.getString("result"));
 
-            // looping through all rounds
             JSONArray roundsArrayJson = beloteJSON.getJSONArray("roundsList");
-            for(int i = 0; i < roundsArrayJson.length(); i++) {
+            for (int i = 0; i < roundsArrayJson.length(); i++) {
                 Round round = Round.loadJSON(roundsArrayJson.getJSONObject(i));
-                if(round == null){
-                    continue;
+                if (round != null) {
+                    loadedBelote.roundsList.add(round);
                 }
-                loadedBelote.roundsList.add(round);
             }
-            if(loadedBelote.isFinished()){
+            if (loadedBelote.isFinished()) {
                 loadedBelote.computeStats();
             }
-        } catch (JSONException e) {
+            if (needsSave) {
+                loadedBelote.saveBelote();
+            }
+        } catch (JSONException | IllegalArgumentException e) {
             e.printStackTrace();
         }
     }
@@ -289,47 +407,48 @@ public class Belote {
     /**
      * Save the data from the different rounds in each player stats.
      */
-    public void computeStats(){
-        this.playerATeamA.addDataBelote(this, 1);
-        this.playerATeamB.addDataBelote(this, 2);
-        this.playerBTeamA.addDataBelote(this, 3);
-        this.playerBTeamB.addDataBelote(this, 4);
+    public void computeStats() {
+        for (int id = 1; id <= 4; id++) {
+            this.getPlayerFromId(id).addDataBelote(this, id);
+        }
     }
 
     /**
-     * Check first if a json file containing the list of player exists.
-     * Create one if needed with the new player saved.
-     * Replace the existing one with the new list of players.
+     * Saves this game in its own JSON file.
      */
-    public void saveBelote(){
+    public void saveBelote() {
         JSONObject thisBeloteJson = new JSONObject();
         try {
             thisBeloteJson.put("date", this.dateInMillis);
-            thisBeloteJson.put("playerAEquipA", this.playerATeamA.getUuid().toString());
-            thisBeloteJson.put("playerBEquipA", this.playerBTeamA.getUuid().toString());
-            thisBeloteJson.put("playerAEquipB", this.playerATeamB.getUuid().toString());
-            thisBeloteJson.put("playerBEquipB", this.playerBTeamB.getUuid().toString());
+            for (int i = 0; i < 4; i++) {
+                Player player = this.getPlayerFromId(i + 1);
+                thisBeloteJson.put(PLAYER_KEYS[i], player.getUuid().toString());
+                // The name is saved too, so that the game can still be displayed if the player is deleted.
+                if (!player.hasPlaceholderName()) {
+                    thisBeloteJson.put(PLAYER_KEYS[i] + "Name", player.getName());
+                }
+            }
             thisBeloteJson.put("victoryPoints", this.victoryPoints);
             thisBeloteJson.put("result", this.beloteResult.getName());
             thisBeloteJson.put("equipAPoints", this.teamAPoints);
             thisBeloteJson.put("equipBPoints", this.teamBPoints);
             JSONArray roundsArrayJson = new JSONArray();
-            for (Round round : this.roundsList){
+            for (Round round : this.roundsList) {
                 roundsArrayJson.put(round.getJson());
             }
             thisBeloteJson.put("roundsList", roundsArrayJson);
         } catch (JSONException e) {
             e.printStackTrace();
         }
-        Storage.saveJSONStringToFile(Storage.getBelotesDirectory(), this.getFileName(), thisBeloteJson.toString());
+        Storage.writeFile(Storage.getBelotesDirectory(), this.fileName, thisBeloteJson.toString());
     }
 
+    /**
+     * Deletes the game file and removes it from the list.
+     */
     public void deleteBelote() {
-        Storage.deleteFile(Storage.getBelotesDirectory(), this.getFileName());
+        Storage.deleteFile(Storage.getBelotesDirectory(), this.fileName);
         BELOTES_LIST.remove(this);
-    }
-
-    private String getFileName(){
-        return this.getDateInShortString() + ".json";
+        Player.recomputeAllStats();
     }
 }
