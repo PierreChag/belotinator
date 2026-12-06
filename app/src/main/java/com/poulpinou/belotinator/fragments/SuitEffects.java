@@ -119,7 +119,7 @@ public final class SuitEffects {
     @SuppressLint("ViewConstructor")
     private static final class RainView extends View {
 
-        private static final float SPAWN_PER_SECOND = 26;
+        private static final float SPAWN_PER_SECOND = 20;
         private static final int MAX_PARTICLES = 160;
 
         private final Drawable[] suits;
@@ -141,7 +141,7 @@ public final class SuitEffects {
             this.source = source;
             this.suits = loadSuits(context);
             this.density = context.getResources().getDisplayMetrics().density;
-            this.gravity = 1500 * this.density;
+            this.gravity = 900 * this.density;
             this.setElevation(UiUtils.dp(context, 24));
             // Not clickable: the touches go through (the "back to home" button stays usable).
             this.setClickable(false);
@@ -214,9 +214,9 @@ public final class SuitEffects {
             float cx = left + width / 2;
             float cy = top + height / 2;
             double angle = Math.atan2(p.y - cy, p.x - cx) + (this.random.nextDouble() - 0.5) * 0.9;
-            float speed = (450 + this.random.nextFloat() * 750) * this.density;
+            float speed = (260 + this.random.nextFloat() * 400) * this.density;
             p.vx = (float) (Math.cos(angle) * speed);
-            p.vy = (float) (Math.sin(angle) * speed) - (350 + this.random.nextFloat() * 350) * this.density;
+            p.vy = (float) (Math.sin(angle) * speed) - (220 + this.random.nextFloat() * 220) * this.density;
             p.size = (28 + this.random.nextFloat() * 22) * this.density;
             p.tilt = (this.random.nextFloat() * 2 - 1) * 25;
             return p;
