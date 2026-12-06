@@ -97,7 +97,7 @@ public final class SuitEffects {
     }
 
     /**
-     * Throws suits from all around {@code source} (the victory card), in every direction. They
+     * Throws suits from behind {@code source} (the trophy disc), in every direction. They
      * bounce on the sides and the top of the screen, fall and leave through the bottom. It goes on
      * until {@link Running#stop()} is called. The touches go through the animation.
      */
@@ -130,10 +130,13 @@ public final class SuitEffects {
         private final int[] location = new int[2];
         private final int[] ownLocation = new int[2];
         private float toSpawn;
+        /** Position of the source in this view, updated at each frame. */
+        private float sourceLeft, sourceTop;
+        private boolean sourceVisible;
 
         private static final class Particle {
             Drawable drawable;
-            float x, y, vx, vy, size, tilt;
+            float x, y, vx, vy, size, tilt, spin;
         }
 
         RainView(@NonNull Context context, @NonNull View source) {
@@ -149,18 +152,19 @@ public final class SuitEffects {
         }
 
         void step(float dt) {
-            // New suits, thrown from a random point of the edge of the source, away from its centre.
-            if (this.source.isAttachedToWindow() && this.source.getWidth() > 0 && this.source.isShown()) {
+            // New suits, coming out from behind the centre of the source.
+            this.sourceVisible = this.source.isAttachedToWindow() && this.source.getWidth() > 0 && this.source.isShown();
+            if (this.sourceVisible) {
                 this.toSpawn += SPAWN_PER_SECOND * dt;
                 this.source.getLocationInWindow(this.location);
                 this.getLocationInWindow(this.ownLocation);
-                float left = this.location[0] - this.ownLocation[0];
-                float top = this.location[1] - this.ownLocation[1];
-                float width = this.source.getWidth();
-                float height = this.source.getHeight();
+                this.sourceLeft = this.location[0] - this.ownLocation[0];
+                this.sourceTop = this.location[1] - this.ownLocation[1];
+                float cx = this.sourceLeft + this.source.getWidth() / 2f;
+                float cy = this.sourceTop + this.source.getHeight() / 2f;
                 while (this.toSpawn >= 1 && this.particles.size() < MAX_PARTICLES) {
                     this.toSpawn--;
-                    this.particles.add(this.spawn(left, top, width, height));
+                    this.particles.add(this.spawn(cx, cy));
                 }
             }
 
@@ -172,6 +176,7 @@ public final class SuitEffects {
                 p.vy += this.gravity * dt;
                 p.x += p.vx * dt;
                 p.y += p.vy * dt;
+                p.tilt += p.spin * dt;
                 float half = p.size / 2;
                 if (p.x < half) {
                     p.x = half;
@@ -191,34 +196,20 @@ public final class SuitEffects {
             this.invalidate();
         }
 
-        private Particle spawn(float left, float top, float width, float height) {
+        private Particle spawn(float cx, float cy) {
             Particle p = new Particle();
             p.drawable = this.suits[this.random.nextInt(this.suits.length)];
-            // A point on the perimeter of the card.
-            float perimeter = 2 * (width + height);
-            float d = this.random.nextFloat() * perimeter;
-            if (d < width) {
-                p.x = left + d;
-                p.y = top;
-            } else if (d < width + height) {
-                p.x = left + width;
-                p.y = top + (d - width);
-            } else if (d < 2 * width + height) {
-                p.x = left + (d - width - height);
-                p.y = top + height;
-            } else {
-                p.x = left;
-                p.y = top + (d - 2 * width - height);
-            }
-            // Away from the centre of the card, with an upward push so that they fly before falling.
-            float cx = left + width / 2;
-            float cy = top + height / 2;
-            double angle = Math.atan2(p.y - cy, p.x - cx) + (this.random.nextDouble() - 0.5) * 0.9;
+            p.x = cx;
+            p.y = cy;
+            // In every direction, with an upward push so that they fly before falling.
+            double angle = this.random.nextDouble() * 2 * Math.PI;
             float speed = (260 + this.random.nextFloat() * 400) * this.density;
             p.vx = (float) (Math.cos(angle) * speed);
             p.vy = (float) (Math.sin(angle) * speed) - (220 + this.random.nextFloat() * 220) * this.density;
             p.size = (28 + this.random.nextFloat() * 22) * this.density;
             p.tilt = (this.random.nextFloat() * 2 - 1) * 25;
+            // A slow rotation, each suit at its own speed and in its own direction.
+            p.spin = (30 + this.random.nextFloat() * 90) * (this.random.nextBoolean() ? 1 : -1);
             return p;
         }
 
@@ -230,6 +221,14 @@ public final class SuitEffects {
                 canvas.rotate(p.tilt, p.x, p.y);
                 p.drawable.setBounds((int) (p.x - half), (int) (p.y - half), (int) (p.x + half), (int) (p.y + half));
                 p.drawable.draw(canvas);
+                canvas.restore();
+            }
+            // The source (the trophy disc) is drawn again on top of the suits, at the same place:
+            // the suits seem to come out from behind it.
+            if (this.sourceVisible) {
+                canvas.save();
+                canvas.translate(this.sourceLeft, this.sourceTop);
+                this.source.draw(canvas);
                 canvas.restore();
             }
         }

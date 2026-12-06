@@ -313,12 +313,22 @@
                         android:orientation="vertical"
                         android:padding="20dp">
 
-                        <ImageView
-                            android:id="@+id/image_trophy"
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_trophy" />
+                        <!-- The trophy on a white disc: at the victory, the suits come out from behind it. -->
+                        <FrameLayout
+                            android:id="@+id/trophy_disc"
+                            android:layout_width="84dp"
+                            android:layout_height="84dp"
+                            android:background="@drawable/bg_circle"
+                            android:elevation="3dp">
+
+                            <ImageView
+                                android:id="@+id/image_trophy"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:layout_gravity="center"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_trophy" />
+                        </FrameLayout>
 
                         <TextView
                             android:layout_width="wrap_content"

@@ -956,9 +956,9 @@ public class BeloteFragment extends Fragment {
         this.render(true);
         if (this.belote.isFinished()) {
             // Victory!
-            // Victory: suits thrown from all around the victory card, until "back to home".
+            // Victory: suits coming out from behind the trophy, until "back to home".
             this.stopVictoryRain();
-            this.victoryRain = SuitEffects.playVictory(this.requireActivity(), this.binding.cardWinner);
+            this.victoryRain = SuitEffects.playVictory(this.requireActivity(), this.binding.trophyDisc);
             this.binding.scroll.post(() -> {
                 if (this.binding != null) this.binding.scroll.smoothScrollTo(0, 0);
             });
