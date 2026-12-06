@@ -35,6 +35,14 @@
         <item name="colorPrimaryInverse">@color/md_inverse_primary</item>
 
         <item name="materialCardViewStyle">@style/Widget.Belotinator.Card</item>
+
+        <!-- Slightly bigger small texts than the default Material 3 scale. -->
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.Belotinator.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.Belotinator.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.Belotinator.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.Belotinator.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.Belotinator.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.Belotinator.LabelSmall</item>
         <item name="extendedFloatingActionButtonStyle">@style/Widget.Belotinator.Fab</item>
     </style>
 
@@ -91,8 +99,33 @@
         <item name="indicatorTrackGapSize">0dp</item>
     </style>
 
+    <!-- Type scale: Material 3 sizes, the smallest ones raised by 2sp. -->
+    <style name="TextAppearance.Belotinator.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textSize">17sp</item>
+    </style>
+
+    <style name="TextAppearance.Belotinator.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="TextAppearance.Belotinator.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="TextAppearance.Belotinator.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="TextAppearance.Belotinator.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="TextAppearance.Belotinator.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">13sp</item>
+    </style>
+
     <!-- Section title used inside forms. -->
-    <style name="TextAppearance.Belotinator.Label" parent="TextAppearance.Material3.LabelLarge">
+    <style name="TextAppearance.Belotinator.Label" parent="TextAppearance.Belotinator.LabelLarge">
         <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 

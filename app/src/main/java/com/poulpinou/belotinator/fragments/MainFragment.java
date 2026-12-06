@@ -61,7 +61,7 @@ public class MainFragment extends Fragment {
         for (Belote belote : Belote.getBelotesSortedByDate()) {
             if (!belote.isFinished()) {
                 ongoing++;
-                this.binding.ongoingGames.addView(GameCards.create(inflater, this.binding.ongoingGames, belote, v ->
+                this.binding.ongoingGames.addView(GameCards.create(inflater, this.binding.ongoingGames, belote, false, v ->
                         NavHostFragment.findNavController(this).navigate(R.id.action_MainFragment_to_BeloteFragment, BeloteFragment.args(belote.getId()))));
             }
         }

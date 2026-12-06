@@ -170,7 +170,6 @@
     <string name="leader_failed">%1$s dedans</string>
     <string name="round_dispute">Litige · points en attente</string>
     <string name="round_dispute_resolved">Litige</string>
-    <string name="rounds_hint">Touchez une manche pour voir son détail ou la supprimer.</string>
     <string name="round_details_title">Manche %1$d · %2$s</string>
     <string name="detail_leader">Preneur : %1$s</string>
     <string name="detail_failed">dedans</string>
@@ -199,4 +198,7 @@
     <string name="result_failed">Dedans</string>
     <string name="result_dispute">Litige</string>
     <string name="leader_dispute">%1$s · litige</string>
+    <!-- v4 -->
+    <string name="help">Aide</string>
+    <string name="help_message">• Touchez une manche pour voir son détail (preneur, annonces, points) ou la supprimer.\n\n• Le côté coloré d\'une manche est celui de l\'équipe du preneur. Son prénom est barré s\'il est dedans.\n\n• Une manche sur fond jaune est en litige : ses points iront au gagnant de la manche suivante.\n\n• La barre sous chaque score montre l\'avancée vers les 3000 points.</string>
 </resources>

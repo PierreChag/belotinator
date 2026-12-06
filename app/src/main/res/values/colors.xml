@@ -46,6 +46,9 @@
     <color name="table">#FFE6E6E6</color>
     <color name="on_table">#FF7A7A7A</color>
 
+    <!-- Background of a round in dispute ("litige"), until it is resolved. -->
+    <color name="dispute">#FFFFF3C4</color>
+
     <!-- Red suits (hearts and diamonds). -->
     <color name="suit_red">#FFD32F2F</color>
 

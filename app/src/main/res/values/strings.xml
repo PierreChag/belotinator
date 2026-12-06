@@ -166,7 +166,6 @@
     <string name="leader_failed">%1$s failed</string>
     <string name="round_dispute">Tie · points on hold</string>
     <string name="round_dispute_resolved">Tie</string>
-    <string name="rounds_hint">Tap a round to see its details or delete it.</string>
     <string name="round_details_title">Round %1$d · %2$s</string>
     <string name="detail_leader">Taker: %1$s</string>
     <string name="detail_failed">failed</string>
@@ -195,4 +194,7 @@
     <string name="result_failed">Failed</string>
     <string name="result_dispute">Tie</string>
     <string name="leader_dispute">%1$s · tie</string>
+    <!-- v4 -->
+    <string name="help">Help</string>
+    <string name="help_message">• Tap a round to see its details (taker, declarations, points) or to delete it.\n\n• The coloured side of a round is the side of the taker\'s team. Their name is struck through if they failed.\n\n• A round on a yellow background is a tie: its points will go to the winner of the next round.\n\n• The bar under each score shows the progress towards 3000 points.</string>
 </resources>

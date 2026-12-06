@@ -23,7 +23,11 @@ final class GameCards {
     private GameCards() {}
 
     @NonNull
-    static View create(@NonNull LayoutInflater inflater, @NonNull ViewGroup parent, @NonNull Belote belote, @NonNull View.OnClickListener onClick) {
+    /**
+     * @param showStatus false on the home screen, where all the games are in progress: only the number of rounds is shown.
+     */
+    static View create(@NonNull LayoutInflater inflater, @NonNull ViewGroup parent, @NonNull Belote belote,
+                       boolean showStatus, @NonNull View.OnClickListener onClick) {
         ItemGameBinding card = ItemGameBinding.inflate(inflater, parent, false);
         Context context = parent.getContext();
 
@@ -31,7 +35,7 @@ final class GameCards {
         int rounds = belote.getRoundsList().size();
         String roundsText = context.getResources().getQuantityString(R.plurals.rounds_count, rounds, rounds);
         String status = context.getString(belote.isFinished() ? R.string.status_finished : R.string.status_in_progress);
-        card.textStatus.setText(context.getString(R.string.dot_separated, status, roundsText));
+        card.textStatus.setText(showStatus ? context.getString(R.string.dot_separated, status, roundsText) : roundsText);
 
         card.textTeamA.setText(UiUtils.teamName(context, belote, true));
         card.textTeamB.setText(UiUtils.teamName(context, belote, false));

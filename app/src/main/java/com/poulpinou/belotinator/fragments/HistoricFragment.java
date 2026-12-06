@@ -32,7 +32,7 @@ public class HistoricFragment extends Fragment {
         List<Belote> belotes = Belote.getBelotesSortedByDate();
         LayoutInflater inflater = this.getLayoutInflater();
         for (Belote belote : belotes) {
-            this.binding.layoutHistoric.addView(GameCards.create(inflater, this.binding.layoutHistoric, belote, v ->
+            this.binding.layoutHistoric.addView(GameCards.create(inflater, this.binding.layoutHistoric, belote, true, v ->
                     NavHostFragment.findNavController(this).navigate(R.id.action_HistoricFragment_to_BeloteFragment, BeloteFragment.args(belote.getId()))));
         }
         this.binding.textEmpty.setVisibility(belotes.isEmpty() ? View.VISIBLE : View.GONE);
