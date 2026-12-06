@@ -77,6 +77,9 @@ public class BeloteFragment extends Fragment {
     /** True while the UI is updated from the model, to ignore the listeners. */
     private boolean updatingUi;
     private boolean newRoundFormReady;
+    /** Suits falling around the victory card, until "back to home" is tapped. */
+    @Nullable
+    private SuitEffects.Running victoryRain;
     private final Map<RoundType, ItemTrumpBinding> trumpCards = new EnumMap<>(RoundType.class);
 
     @NonNull
@@ -123,7 +126,15 @@ public class BeloteFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        this.stopVictoryRain();
         this.binding = null;
+    }
+
+    private void stopVictoryRain() {
+        if (this.victoryRain != null) {
+            this.victoryRain.stop();
+            this.victoryRain = null;
+        }
     }
 
     private NavController navController() {
@@ -462,6 +473,7 @@ public class BeloteFragment extends Fragment {
         this.binding.textWinnerScore.setText(this.getString(R.string.winner_score,
                 this.belote.getTeamPoints(teamAWon), this.belote.getTeamPoints(!teamAWon)));
         this.binding.buttonBackHome.setOnClickListener(v -> {
+            this.stopVictoryRain();
             if (!this.navController().popBackStack(R.id.MainFragment, false)) {
                 this.navController().navigateUp();
             }
@@ -944,7 +956,9 @@ public class BeloteFragment extends Fragment {
         this.render(true);
         if (this.belote.isFinished()) {
             // Victory!
-            SuitEffects.playBurst(this.requireActivity());
+            // Victory: suits thrown from all around the victory card, until "back to home".
+            this.stopVictoryRain();
+            this.victoryRain = SuitEffects.playVictory(this.requireActivity(), this.binding.cardWinner);
             this.binding.scroll.post(() -> {
                 if (this.binding != null) this.binding.scroll.smoothScrollTo(0, 0);
             });

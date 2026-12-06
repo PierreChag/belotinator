@@ -2,6 +2,7 @@ package com.poulpinou.belotinator.fragments;
 
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
+import android.animation.TimeAnimator;
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -65,6 +66,178 @@ public final class SuitEffects {
             animator.start();
         });
     }
+
+    /**
+     * @return the 4 suits; in dark mode, clubs and spades are light grey so that they stay visible.
+     */
+    @NonNull
+    private static Drawable[] loadSuits(@NonNull Context context) {
+        boolean night = (context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        Drawable[] drawables = new Drawable[SUITS.length];
+        for (int i = 0; i < SUITS.length; i++) {
+            Drawable drawable = ContextCompat.getDrawable(context, SUITS[i]).mutate();
+            boolean black = SUITS[i] == R.drawable.trump_spade || SUITS[i] == R.drawable.trump_club;
+            if (black && night) {
+                drawable.setColorFilter(new PorterDuffColorFilter(Color.rgb(0xE6, 0xE6, 0xE6), PorterDuff.Mode.SRC_IN));
+            }
+            drawables[i] = drawable;
+        }
+        return drawables;
+    }
+
+    // =====================================================================================
+    // Victory rain
+    // =====================================================================================
+
+    /**
+     * A running animation that can be stopped.
+     */
+    public interface Running {
+        void stop();
+    }
+
+    /**
+     * Throws suits from all around {@code source} (the victory card), in every direction. They
+     * bounce on the sides and the top of the screen, fall and leave through the bottom. It goes on
+     * until {@link Running#stop()} is called. The touches go through the animation.
+     */
+    @NonNull
+    public static Running playVictory(@NonNull Activity activity, @NonNull View source) {
+        if (!animationsEnabled()) return () -> {};
+        ViewGroup root = (ViewGroup) activity.getWindow().getDecorView();
+        RainView rain = new RainView(activity, source);
+        root.addView(rain, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        TimeAnimator animator = new TimeAnimator();
+        animator.setTimeListener((animation, totalTime, deltaTime) -> rain.step(Math.min(deltaTime, 50) / 1000f));
+        animator.start();
+        return () -> {
+            animator.cancel();
+            root.removeView(rain);
+        };
+    }
+
+    @SuppressLint("ViewConstructor")
+    private static final class RainView extends View {
+
+        private static final float SPAWN_PER_SECOND = 26;
+        private static final int MAX_PARTICLES = 160;
+
+        private final Drawable[] suits;
+        private final View source;
+        private final List<Particle> particles = new ArrayList<>();
+        private final Random random = new Random();
+        private final float density, gravity;
+        private final int[] location = new int[2];
+        private final int[] ownLocation = new int[2];
+        private float toSpawn;
+
+        private static final class Particle {
+            Drawable drawable;
+            float x, y, vx, vy, size, tilt;
+        }
+
+        RainView(@NonNull Context context, @NonNull View source) {
+            super(context);
+            this.source = source;
+            this.suits = loadSuits(context);
+            this.density = context.getResources().getDisplayMetrics().density;
+            this.gravity = 1500 * this.density;
+            this.setElevation(UiUtils.dp(context, 24));
+            // Not clickable: the touches go through (the "back to home" button stays usable).
+            this.setClickable(false);
+            this.setFocusable(false);
+        }
+
+        void step(float dt) {
+            // New suits, thrown from a random point of the edge of the source, away from its centre.
+            if (this.source.isAttachedToWindow() && this.source.getWidth() > 0 && this.source.isShown()) {
+                this.toSpawn += SPAWN_PER_SECOND * dt;
+                this.source.getLocationInWindow(this.location);
+                this.getLocationInWindow(this.ownLocation);
+                float left = this.location[0] - this.ownLocation[0];
+                float top = this.location[1] - this.ownLocation[1];
+                float width = this.source.getWidth();
+                float height = this.source.getHeight();
+                while (this.toSpawn >= 1 && this.particles.size() < MAX_PARTICLES) {
+                    this.toSpawn--;
+                    this.particles.add(this.spawn(left, top, width, height));
+                }
+            }
+
+            // Physics: gravity, bounce on the sides and the top, removed below the bottom.
+            float w = this.getWidth();
+            float h = this.getHeight();
+            for (int i = this.particles.size() - 1; i >= 0; i--) {
+                Particle p = this.particles.get(i);
+                p.vy += this.gravity * dt;
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                float half = p.size / 2;
+                if (p.x < half) {
+                    p.x = half;
+                    p.vx = Math.abs(p.vx) * 0.8f;
+                } else if (p.x > w - half) {
+                    p.x = w - half;
+                    p.vx = -Math.abs(p.vx) * 0.8f;
+                }
+                if (p.y < half) {
+                    p.y = half;
+                    p.vy = Math.abs(p.vy) * 0.6f;
+                }
+                if (p.y - half > h) {
+                    this.particles.remove(i);
+                }
+            }
+            this.invalidate();
+        }
+
+        private Particle spawn(float left, float top, float width, float height) {
+            Particle p = new Particle();
+            p.drawable = this.suits[this.random.nextInt(this.suits.length)];
+            // A point on the perimeter of the card.
+            float perimeter = 2 * (width + height);
+            float d = this.random.nextFloat() * perimeter;
+            if (d < width) {
+                p.x = left + d;
+                p.y = top;
+            } else if (d < width + height) {
+                p.x = left + width;
+                p.y = top + (d - width);
+            } else if (d < 2 * width + height) {
+                p.x = left + (d - width - height);
+                p.y = top + height;
+            } else {
+                p.x = left;
+                p.y = top + (d - 2 * width - height);
+            }
+            // Away from the centre of the card, with an upward push so that they fly before falling.
+            float cx = left + width / 2;
+            float cy = top + height / 2;
+            double angle = Math.atan2(p.y - cy, p.x - cx) + (this.random.nextDouble() - 0.5) * 0.9;
+            float speed = (450 + this.random.nextFloat() * 750) * this.density;
+            p.vx = (float) (Math.cos(angle) * speed);
+            p.vy = (float) (Math.sin(angle) * speed) - (350 + this.random.nextFloat() * 350) * this.density;
+            p.size = (28 + this.random.nextFloat() * 22) * this.density;
+            p.tilt = (this.random.nextFloat() * 2 - 1) * 25;
+            return p;
+        }
+
+        @Override
+        protected void onDraw(@NonNull Canvas canvas) {
+            for (Particle p : this.particles) {
+                float half = p.size / 2;
+                canvas.save();
+                canvas.rotate(p.tilt, p.x, p.y);
+                p.drawable.setBounds((int) (p.x - half), (int) (p.y - half), (int) (p.x + half), (int) (p.y + half));
+                p.drawable.draw(canvas);
+                canvas.restore();
+            }
+        }
+    }
+
+    // =====================================================================================
+    // Explosion
+    // =====================================================================================
 
     @SuppressLint("ViewConstructor")
     private static final class BurstView extends View {
