@@ -37,8 +37,12 @@ public class MainFragment extends Fragment {
                 NavHostFragment.findNavController(this).navigate(R.id.action_MainFragment_to_PlayersFragment));
         this.binding.cardHistory.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.action_MainFragment_to_HistoricFragment));
-        View.OnClickListener newGame = v ->
+        // A curtain of suits falls, the logo appears, and the new game screen is revealed.
+        View.OnClickListener newGame = v -> SuitEffects.playCurtain(this.requireActivity(), () -> {
+            if (this.isAdded()) {
                 NavHostFragment.findNavController(this).navigate(R.id.action_MainFragment_to_BeloteFragment, BeloteFragment.args(null));
+            }
+        });
         this.binding.buttonNewGame.setOnClickListener(newGame);
         this.binding.fabAddGame.setOnClickListener(newGame);
         // The floating button only appears once the big button of the header is scrolled away.

@@ -331,6 +331,8 @@ public class BeloteFragment extends Fragment {
             this.getArguments().putString(ARG_BELOTE_ID, this.belote.getId());
         }
         this.setupNewRoundForm();
+        // Let's play: the suits burst out of the button.
+        SuitEffects.playBurst(this.requireActivity(), this.binding.buttonStart, true);
         this.render(true);
     }
 
@@ -941,6 +943,8 @@ public class BeloteFragment extends Fragment {
         UiUtils.hideKeyboard(this.binding.getRoot());
         this.render(true);
         if (this.belote.isFinished()) {
+            // Victory!
+            SuitEffects.playBurst(this.requireActivity(), null, true);
             this.binding.scroll.post(() -> {
                 if (this.binding != null) this.binding.scroll.smoothScrollTo(0, 0);
             });
